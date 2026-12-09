@@ -74,9 +74,6 @@ public class JStatisticsHistoryGraph extends JComponent implements Scrollable {
         initMaxValues();
         initScales();
 
-        setBackground(Color.WHITE);
-        setOpaque(true);
-
         addComponentListener(new ComponentAdapter() {
 
             public void componentResized(ComponentEvent e) {

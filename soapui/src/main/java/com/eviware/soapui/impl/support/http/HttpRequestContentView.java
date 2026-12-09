@@ -26,15 +26,19 @@ import com.eviware.soapui.impl.support.panels.AbstractHttpXmlRequestDesktopPanel
 import com.eviware.soapui.impl.support.panels.AbstractHttpXmlRequestDesktopPanel.HttpRequestMessageEditor;
 import com.eviware.soapui.model.iface.Request;
 import com.eviware.soapui.support.DocumentListenerAdapter;
+import com.eviware.soapui.support.JsonUtil;
 import com.eviware.soapui.support.MediaTypeComboBox;
 import com.eviware.soapui.support.UISupport;
+import com.eviware.soapui.support.ui.ModernTheme;
 import com.eviware.soapui.support.components.JXToolBar;
 import com.eviware.soapui.support.editor.views.AbstractXmlEditorView;
 import com.eviware.soapui.support.propertyexpansion.PropertyExpansionPopupListener;
 import com.eviware.soapui.support.xml.SyntaxEditorUtil;
 import com.eviware.soapui.support.xml.XmlUtils;
+import com.fasterxml.jackson.databind.JsonNode;
 import net.sf.json.JSON;
 import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
+import org.fife.ui.rtextarea.RTextScrollPane;
 
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JCheckBox;
@@ -42,8 +46,7 @@ import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
-import javax.swing.JScrollPane;
-import javax.swing.JSplitPane;
+import javax.swing.JTabbedPane;
 import javax.swing.SwingUtilities;
 import javax.swing.text.Document;
 import java.awt.BorderLayout;
@@ -62,10 +65,13 @@ public class HttpRequestContentView extends AbstractXmlEditorView<HttpRequestDoc
         PropertyChangeListener {
     private final HttpRequestInterface<?> httpRequest;
     private RSyntaxTextArea contentEditor;
+    private RTextScrollPane editorScrollPane;
     private boolean updatingRequest;
+    private boolean autoFormatJson = true;
     private JComponent panel;
     private JComboBox mediaTypeCombo;
-    private JSplitPane split;
+    private JTabbedPane contentTabs;
+    private JPanel bodyPanel;
     protected RestParamsTable paramsTable;
     private JCheckBox postQueryCheckBox;
 
@@ -85,17 +91,19 @@ public class HttpRequestContentView extends AbstractXmlEditorView<HttpRequestDoc
     }
 
     protected void buildComponent() {
-        JPanel p = new JPanel(new BorderLayout());
+        bodyPanel = new JPanel(new BorderLayout());
 
-        p.add(buildToolbar(), BorderLayout.NORTH);
-        p.add(buildContent(), BorderLayout.CENTER);
+        bodyPanel.add(buildToolbar(), BorderLayout.NORTH);
+        bodyPanel.add(buildContent(), BorderLayout.CENTER);
 
         paramsTable = buildParamsTable();
 
-        split = UISupport.createVerticalSplit(paramsTable, p);
+        contentTabs = new JTabbedPane();
+        contentTabs.addTab("Body", bodyPanel);
+        contentTabs.addTab("Params", paramsTable);
 
         panel = new JPanel(new BorderLayout());
-        panel.add(split);
+        panel.add(contentTabs, BorderLayout.CENTER);
 
         fixRequestPanel();
     }
@@ -146,7 +154,7 @@ public class HttpRequestContentView extends AbstractXmlEditorView<HttpRequestDoc
         // Add popup!
         contentEditor = SyntaxEditorUtil.createDefaultXmlSyntaxTextArea();
         SyntaxEditorUtil.setMediaType(contentEditor, httpRequest.getMediaType());
-        contentEditor.setText(httpRequest.getRequestContent());
+        contentEditor.setText(formatIfAutoFormatJson(httpRequest.getRequestContent()));
 
         contentEditor.getDocument().addDocumentListener(new DocumentListenerAdapter() {
 
@@ -160,12 +168,50 @@ public class HttpRequestContentView extends AbstractXmlEditorView<HttpRequestDoc
             }
         });
 
-        contentPanel.add(new JScrollPane(contentEditor));
+        editorScrollPane = new RTextScrollPane(contentEditor);
+        editorScrollPane.setFoldIndicatorEnabled(true);
+        editorScrollPane.setLineNumbersEnabled(true);
+        ModernTheme.styleCodeScrollPane(editorScrollPane);
+        contentPanel.add(editorScrollPane);
 
         PropertyExpansionPopupListener.enable(contentEditor, httpRequest);
         buildPopup(contentEditor.getPopupMenu(), contentEditor);
 
         return contentPanel;
+    }
+
+    protected RSyntaxTextArea getContentEditor() {
+        return contentEditor;
+    }
+
+    protected RTextScrollPane getEditorScrollPane() {
+        return editorScrollPane;
+    }
+
+    public boolean isAutoFormatJson() {
+        return autoFormatJson;
+    }
+
+    public void setAutoFormatJson(boolean autoFormatJson) {
+        this.autoFormatJson = autoFormatJson;
+    }
+
+    protected String formatIfAutoFormatJson(String content) {
+        if (!autoFormatJson || content == null || content.trim().isEmpty()) {
+            return content;
+        }
+        String mediaType = httpRequest.getMediaType();
+        if (mediaType != null && seemsToBeJsonContentType(mediaType) && JsonUtil.isValidJson(content)) {
+            try {
+                JsonNode node = JsonUtil.parseTrimmedTextToJsonNode(content);
+                if (node != null) {
+                    return JsonUtil.format(node);
+                }
+            } catch (Exception ignored) {
+                // Keep original content if Jackson cannot parse (e.g. property expansions)
+            }
+        }
+        return content;
     }
 
     protected void buildPopup(JPopupMenu inputPopup, RSyntaxTextArea editArea) {
@@ -233,7 +279,7 @@ public class HttpRequestContentView extends AbstractXmlEditorView<HttpRequestDoc
                 JSON jsonObject = new JsonXmlSerializer().read(requestBodyAsXml);
                 contentEditor.setText(jsonObject.toString(3, 0));
             } else {
-                contentEditor.setText(requestBodyAsXml);
+                contentEditor.setText(formatIfAutoFormatJson(requestBodyAsXml));
             }
             updatingRequest = false;
         } else if (evt.getPropertyName().equals("method")) {
@@ -248,28 +294,29 @@ public class HttpRequestContentView extends AbstractXmlEditorView<HttpRequestDoc
         super.propertyChange(evt);
         if (paramsTable != null) {
             paramsTable.refresh();
+            updateParamsTabTitle();
         }
     }
 
     private void fixRequestPanel() {
+        if (contentTabs == null) {
+            return;
+        }
+        updateParamsTabTitle();
         if (httpRequest.hasRequestBody()) {
-            panel.remove(paramsTable);
-            split.setLeftComponent(paramsTable);
-            panel.add(split);
+            contentTabs.setEnabledAt(0, true);
+            contentTabs.setSelectedIndex(0);
             enableBodyComponents();
-            SwingUtilities.invokeLater(new Runnable() {
-                public void run() {
-                    // wait for panel to get shown..
-                    if (panel.getHeight() == 0) {
-                        SwingUtilities.invokeLater(this);
-                    } else {
-                        split.setDividerLocation(0.5F);
-                    }
-                }
-            });
         } else {
-            panel.remove(split);
-            panel.add(paramsTable);
+            contentTabs.setEnabledAt(0, false);
+            contentTabs.setSelectedIndex(1);
+        }
+    }
+
+    protected void updateParamsTabTitle() {
+        if (contentTabs != null && contentTabs.getTabCount() > 1) {
+            int count = httpRequest.getParams() != null ? httpRequest.getParams().getPropertyCount() : 0;
+            contentTabs.setTitleAt(1, count > 0 ? "Params (" + count + ")" : "Params");
         }
     }
 

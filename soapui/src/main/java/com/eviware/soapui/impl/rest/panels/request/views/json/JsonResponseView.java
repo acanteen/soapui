@@ -25,12 +25,15 @@ import com.eviware.soapui.impl.support.panels.AbstractHttpXmlRequestDesktopPanel
 import com.eviware.soapui.impl.wsdl.submit.transports.http.HttpResponse;
 import com.eviware.soapui.support.JsonUtil;
 import com.eviware.soapui.support.UISupport;
+import com.eviware.soapui.support.ui.ModernTheme;
 import com.eviware.soapui.support.actions.FindAndReplaceDialog;
 import com.eviware.soapui.support.actions.FindAndReplaceable;
+import com.eviware.soapui.support.components.JXToolBar;
 import com.eviware.soapui.support.editor.views.AbstractXmlEditorView;
 import com.eviware.soapui.support.xml.SyntaxEditorUtil;
 import com.eviware.soapui.support.xml.actions.EnableLineNumbersAction;
 import com.eviware.soapui.support.xml.actions.GoToLineAction;
+import com.fasterxml.jackson.databind.JsonNode;
 import net.sf.json.JSON;
 import net.sf.json.JSONException;
 import org.apache.logging.log4j.LogManager;
@@ -41,11 +44,17 @@ import org.fife.ui.rtextarea.RTextScrollPane;
 
 import javax.swing.AbstractAction;
 import javax.swing.Action;
+import javax.swing.ButtonGroup;
+import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
+import javax.swing.JToggleButton;
 import java.awt.BorderLayout;
 import java.awt.Component;
+import java.awt.Toolkit;
+import java.awt.datatransfer.StringSelection;
 import java.awt.event.ActionEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
@@ -65,6 +74,8 @@ public class JsonResponseView extends AbstractXmlEditorView<HttpResponseDocument
     private GoToLineAction goToLineAction;
     private FindAndReplaceDialog findAndReplaceDialog;
     private SaveJsonTextAreaAction saveJsonAction;
+    private boolean prettyMode = true;
+    private HttpResponse lastResponse;
 
     public JsonResponseView(HttpResponseMessageEditor httpRequestMessageEditor, HttpRequestInterface<?> httpRequest) {
         super("JSON", httpRequestMessageEditor, JsonResponseViewFactory.VIEW_ID);
@@ -77,12 +88,85 @@ public class JsonResponseView extends AbstractXmlEditorView<HttpResponseDocument
         if (panel == null) {
             panel = new JPanel(new BorderLayout());
 
-            panel.add(UISupport.createToolbar(), BorderLayout.NORTH);
+            panel.add(buildToolbar(), BorderLayout.NORTH);
             panel.add(buildContent(), BorderLayout.CENTER);
             panel.add(buildStatus(), BorderLayout.SOUTH);
         }
 
         return panel;
+    }
+
+    private Component buildToolbar() {
+        JXToolBar toolbar = UISupport.createToolbar();
+
+        JToggleButton prettyButton = new JToggleButton("Pretty", true);
+        prettyButton.setToolTipText("Pretty-print JSON with collapsible blocks");
+        prettyButton.setFocusable(false);
+
+        JToggleButton rawButton = new JToggleButton("Raw", false);
+        rawButton.setToolTipText("Show raw unformatted JSON response");
+        rawButton.setFocusable(false);
+
+        ButtonGroup modeGroup = new ButtonGroup();
+        modeGroup.add(prettyButton);
+        modeGroup.add(rawButton);
+
+        prettyButton.addActionListener(e -> {
+            prettyMode = true;
+            if (lastResponse != null) {
+                setEditorContent(lastResponse);
+            }
+        });
+        rawButton.addActionListener(e -> {
+            prettyMode = false;
+            if (lastResponse != null) {
+                setEditorContent(lastResponse);
+            }
+        });
+
+        toolbar.addFixed(prettyButton);
+        toolbar.addFixed(rawButton);
+        toolbar.addSeparator();
+
+        JButton collapseAllButton = new JButton("Collapse All");
+        collapseAllButton.setToolTipText("Collapse all JSON objects and arrays");
+        collapseAllButton.setFocusable(false);
+        collapseAllButton.addActionListener(e -> SyntaxEditorUtil.setAllFoldsCollapsed(contentEditor, true));
+        toolbar.addFixed(collapseAllButton);
+
+        JButton expandAllButton = new JButton("Expand All");
+        expandAllButton.setToolTipText("Expand all JSON objects and arrays");
+        expandAllButton.setFocusable(false);
+        expandAllButton.addActionListener(e -> SyntaxEditorUtil.setAllFoldsCollapsed(contentEditor, false));
+        toolbar.addFixed(expandAllButton);
+
+        toolbar.addSeparator();
+
+        JCheckBox wrapCheckBox = new JCheckBox("Wrap", false);
+        wrapCheckBox.setToolTipText("Wrap long lines in response viewer");
+        wrapCheckBox.setOpaque(false);
+        wrapCheckBox.addActionListener(e -> {
+            if (contentEditor != null) {
+                contentEditor.setLineWrap(wrapCheckBox.isSelected());
+                contentEditor.setWrapStyleWord(wrapCheckBox.isSelected());
+            }
+        });
+        toolbar.add(wrapCheckBox);
+
+        toolbar.addSeparator();
+
+        JButton copyButton = new JButton("Copy");
+        copyButton.setToolTipText("Copy response JSON to clipboard");
+        copyButton.setFocusable(false);
+        copyButton.addActionListener(e -> {
+            if (contentEditor != null && contentEditor.getText() != null) {
+                Toolkit.getDefaultToolkit().getSystemClipboard()
+                        .setContents(new StringSelection(contentEditor.getText()), null);
+            }
+        });
+        toolbar.addFixed(copyButton);
+
+        return toolbar;
     }
 
     @Override
@@ -112,6 +196,7 @@ public class JsonResponseView extends AbstractXmlEditorView<HttpResponseDocument
 
         editorScrollPane.setFoldIndicatorEnabled(true);
         editorScrollPane.setLineNumbersEnabled(true);
+        ModernTheme.styleCodeScrollPane(editorScrollPane);
         contentPanel.add(editorScrollPane);
         contentEditor.setEditable(false);
 
@@ -136,27 +221,41 @@ public class JsonResponseView extends AbstractXmlEditorView<HttpResponseDocument
     }
 
     protected void setEditorContent(HttpResponse httpResponse) {
+        this.lastResponse = httpResponse;
         if (httpResponse == null || httpResponse.getContentAsString() == null) {
             contentEditor.setText("");
         } else {
+            String raw = httpResponse.getContentAsString();
             String content;
 
             if (JsonUtil.seemsToBeJsonContentType(httpResponse.getContentType())) {
-                try {
-                    JSON json = new JsonUtil().parseTrimmedText(httpResponse.getContentAsString());
-                    if (json.isEmpty()) {
-                        content = "<Empty JSON content>";
-                    } else {
-                        content = json.toString(3);
-                    }
-                } catch (JSONException e) {
-                    content = httpResponse.getContentAsString();
+                if (!prettyMode) {
+                    content = raw;
+                } else {
+                    content = formatJsonResponse(raw);
                 }
                 contentEditor.setText(content);
+                contentEditor.setCaretPosition(0);
+                contentEditor.getFoldManager().reparse();
             } else {
                 contentEditor.setText("The content you are trying to view cannot be viewed as JSON");
             }
         }
+    }
+
+    private String formatJsonResponse(String raw) {
+        try {
+            JsonNode node = JsonUtil.parseTrimmedTextToJsonNode(raw);
+            if (node != null) {
+                if ((node.isObject() || node.isArray()) && node.size() == 0) {
+                    return "<Empty JSON content>";
+                }
+                return JsonUtil.format(node);
+            }
+        } catch (Exception ignored) {
+            // Return raw response if content is not valid JSON
+        }
+        return raw;
     }
 
     public void propertyChange(PropertyChangeEvent evt) {

@@ -73,7 +73,6 @@ public class StatisticsDesktopPanel extends DefaultDesktopPanel {
         statisticsGraph = new JStatisticsGraph(loadTest);
 
         JScrollPane scrollPane = new JScrollPane(statisticsGraph);
-        scrollPane.getViewport().setBackground(Color.WHITE);
         scrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_ALWAYS);
 
         panel = UISupport.buildPanelWithToolbarAndStatusBar(buildToolbar(), scrollPane, statisticsGraph.getLegend());

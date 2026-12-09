@@ -3,6 +3,7 @@ package com.eviware.soapui.impl.rest.actions.explorer;
 import com.eviware.soapui.SoapUI;
 import com.eviware.soapui.impl.rest.actions.explorer.callback.EndpointExplorerCallback;
 import com.eviware.soapui.support.UISupport;
+import com.eviware.soapui.support.ui.ModernTheme;
 import com.eviware.soapui.support.components.PagePropertyMapper;
 import com.eviware.soapui.support.components.WebViewBasedBrowserComponent;
 import com.eviware.soapui.support.components.WebViewBasedBrowserComponentFactory;
@@ -59,7 +60,8 @@ public class EndpointExplorerAction extends AbstractAction {
         });
 
         String path = "/com/eviware/soapui/explorer/soapui-pro-api-endpoint-explorer-starter-page.html";
-        String resource = this.getClass().getResource(path).toString();
+        String resource = this.getClass().getResource(path).toString()
+                + (ModernTheme.isDark() ? "?theme=dark" : "?theme=light");
         browser.navigate(resource);
         PagePropertyMapper pagePropertyMapper = browser.getPagePropertyMapper();
         if (pagePropertyMapper != null) {

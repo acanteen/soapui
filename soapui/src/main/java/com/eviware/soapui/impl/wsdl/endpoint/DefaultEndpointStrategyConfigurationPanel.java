@@ -135,17 +135,11 @@ public class DefaultEndpointStrategyConfigurationPanel extends JPanel implements
                             new DefaultCellEditor(new JComboBox(new String[]{EndpointConfig.Mode.OVERRIDE.toString(),
                                     EndpointConfig.Mode.COMPLEMENT.toString(), EndpointConfig.Mode.COPY.toString()})));
         }
-        setBackground(Color.WHITE);
-
         table.getTableHeader().setReorderingAllowed(false);
-
-        setBackground(Color.WHITE);
-        setOpaque(true);
 
         JScrollPane scrollPane = new JScrollPane(table);
         scrollPane.setBorder(BorderFactory.createEmptyBorder(5, 2, 5, 2));
         scrollPane.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
-        scrollPane.setBackground(Color.WHITE);
 
         add(scrollPane, BorderLayout.CENTER);
         add(createButtons(), BorderLayout.NORTH);

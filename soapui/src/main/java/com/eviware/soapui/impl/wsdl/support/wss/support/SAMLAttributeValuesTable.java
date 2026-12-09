@@ -66,8 +66,6 @@ public class SAMLAttributeValuesTable extends JPanel {
         });
 
         JScrollPane scrollPane = new JScrollPane(attributeValuesTable);
-        scrollPane.setBackground(Color.WHITE);
-        scrollPane.setOpaque(true);
         add(scrollPane, BorderLayout.CENTER);
         add(buildToolbar(), BorderLayout.NORTH);
 

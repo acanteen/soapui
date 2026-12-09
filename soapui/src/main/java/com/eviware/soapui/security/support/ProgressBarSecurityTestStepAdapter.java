@@ -114,7 +114,7 @@ public class ProgressBarSecurityTestStepAdapter {
                     progressBar.setString(STATE_RUN);
                     progressBar.setForeground(OK_COLOR);
                 }
-                progressBar.setBackground(Color.white);
+                progressBar.setBackground(javax.swing.UIManager.getColor("ProgressBar.background"));
                 progressBar.setValue(0);
                 counterLabel.setText("");
                 counterLabel.setOpaque(false);

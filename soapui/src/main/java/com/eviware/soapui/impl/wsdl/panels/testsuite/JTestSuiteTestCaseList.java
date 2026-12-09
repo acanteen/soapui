@@ -83,7 +83,6 @@ public class JTestSuiteTestCaseList extends JPanel {
         }
 
         add(Box.createVerticalGlue());
-        setBackground(Color.WHITE);
 
         testSuite.addTestSuiteListener(testSuiteListener);
 
@@ -196,7 +195,6 @@ public class JTestSuiteTestCaseList extends JPanel {
             JPanel progressPanel = UISupport.createProgressBarPanel(progressBar, 5, false);
 
             progressBar.setMinimumSize(new Dimension(0, 10));
-            progressBar.setBackground(Color.WHITE);
             progressBar.setInheritsPopupMenu(true);
 
             label = new JLabel(testCase.getLabel());

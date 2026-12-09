@@ -17,17 +17,11 @@
 package com.eviware.soapui;
 
 import com.eviware.soapui.settings.UISettings;
-import com.eviware.soapui.support.UISupport;
+import com.eviware.soapui.support.ui.ModernTheme;
 import com.eviware.soapui.ui.desktop.DesktopRegistry;
 import com.eviware.soapui.ui.desktop.standalone.StandaloneDesktopFactory;
-import com.jgoodies.looks.plastic.PlasticXPLookAndFeel;
-import com.jgoodies.looks.plastic.theme.SkyBluer;
 
 import javax.swing.ToolTipManager;
-import javax.swing.UIManager;
-import javax.swing.plaf.ColorUIResource;
-import java.awt.Color;
-import java.awt.Insets;
 
 public class StandaloneSoapUICore extends SwingSoapUICore {
 
@@ -64,53 +58,9 @@ public class StandaloneSoapUICore extends SwingSoapUICore {
 
     public void initSoapUILookAndFeel() {
         try {
-            // Enabling native look & feel by default on Mac OS X
-            if (UISupport.isMac()) {
-                javax.swing.UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-                getSettings().setBoolean(UISettings.NATIVE_LAF, true);
-                log.info("Defaulting to native L&F for Mac OS X");
-            } else if (getSettings().getBoolean(UISettings.NATIVE_LAF)) {
-                javax.swing.UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-            } else {
-                SoapUITheme theme = new SoapUITheme();
-
-                PlasticXPLookAndFeel.setCurrentTheme(theme);
-                PlasticXPLookAndFeel.setTabStyle("Metal");
-
-                UIManager.setLookAndFeel(new PlasticXPLookAndFeel());
-                UIManager.put("TabbedPane.tabAreaInsets", new Insets(3, 2, 0, 0));
-                UIManager.put("TabbedPane.unselectedBackground", new Color(220, 220, 220));
-                UIManager.put("TabbedPane.selected", new Color(240, 240, 240));
-
-                PlasticXPLookAndFeel.setPlasticTheme(theme);
-            }
+            ModernTheme.init();
         } catch (Exception e) {
             SoapUI.logError(e, "Error initializing Look and Feel");
-        }
-    }
-
-    /**
-     * Adapted theme for SoapUI Look and Feel
-     *
-     * @author ole.matzura
-     */
-
-    public static class SoapUITheme extends SkyBluer {
-        public static final Color BACKGROUND_COLOR = new Color(240, 240, 240);
-
-        @Override
-        public ColorUIResource getControl() {
-            return new ColorUIResource(BACKGROUND_COLOR);
-        }
-
-        @Override
-        public ColorUIResource getMenuBackground() {
-            return getControl();
-        }
-
-        @Override
-        public ColorUIResource getMenuItemBackground() {
-            return new ColorUIResource(new Color(248, 248, 248));
         }
     }
 }

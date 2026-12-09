@@ -23,6 +23,7 @@ import com.eviware.soapui.model.propertyexpansion.PropertyExpander;
 import com.eviware.soapui.settings.UISettings;
 import com.eviware.soapui.support.DocumentListenerAdapter;
 import com.eviware.soapui.support.UISupport;
+import com.eviware.soapui.support.ui.ModernTheme;
 import com.eviware.soapui.support.components.JEditorStatusBar.JEditorStatusBarTarget;
 import com.eviware.soapui.support.components.PreviewCorner;
 import com.eviware.soapui.support.editor.EditorDocument;
@@ -152,7 +153,7 @@ public class XmlSourceEditorView<T extends ModelItem> extends AbstractXmlEditorV
         editArea.setCaretPosition(0);
         editArea.setEnabled(!readOnly);
         editArea.setEditable(!readOnly);
-        editArea.setBorder(BorderFactory.createMatteBorder(0, 2, 0, 0, Color.WHITE));
+        ModernTheme.styleCodeEditor(editArea);
 
         errorListModel = new DefaultListModel();
         JList list = new JList(errorListModel);
@@ -192,6 +193,7 @@ public class XmlSourceEditorView<T extends ModelItem> extends AbstractXmlEditorV
 
         JPanel p = new JPanel(new BorderLayout());
         editorScrollPane = new RTextScrollPane(editArea);
+        ModernTheme.styleCodeScrollPane(editorScrollPane);
 
         JTextComponentPopupMenu.add(editArea);
 

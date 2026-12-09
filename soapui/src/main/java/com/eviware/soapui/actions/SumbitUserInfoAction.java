@@ -82,7 +82,6 @@ public class SumbitUserInfoAction {
 
         private void setBackgroundColor(JComponent curLabel) {
             curLabel.setOpaque(true);
-            curLabel.setBackground(Color.WHITE);
         }
 
         public CollectUserInfoDialog() {
@@ -91,7 +90,6 @@ public class SumbitUserInfoAction {
             setResizable(false);
             setUndecorated(true);
             setModal(true);
-            setBackground(Color.WHITE);
 
             JPanel jBasePanel = new JPanel(new BorderLayout(5, 5));
             jBasePanel.setBorder(new LineBorder(new Color(170, 170, 170), 2));

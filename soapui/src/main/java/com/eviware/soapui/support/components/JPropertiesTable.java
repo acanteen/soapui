@@ -82,10 +82,8 @@ public class JPropertiesTable<T> extends JPanel {
     public JPropertiesTable(String title, T propertyObject) {
         super(new BorderLayout());
         this.title = title;
-        setBackground(Color.WHITE);
         tableModel = new PropertiesTableModel<>(propertyObject);
         table = new PTable(tableModel);
-        table.setBackground(Color.WHITE);
         table.getColumnModel().getColumn(0).setHeaderValue("Property");
         table.getColumnModel().getColumn(1).setHeaderValue("Value");
         table.getColumnModel().getColumn(0).setCellRenderer(new PropertiesTableCellRenderer());
@@ -109,7 +107,6 @@ public class JPropertiesTable<T> extends JPanel {
             setBorder(titledBorder);
         }
 
-        table.setBackground(Color.WHITE);
         setPreferredSize(table.getPreferredSize());
     }
 

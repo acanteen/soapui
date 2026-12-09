@@ -200,7 +200,7 @@ public class ProgressBarSecurityScanAdapter extends SecurityTestRunListenerAdapt
         if (securityCheck.getTestStep().getId().equals(this.securityCheck.getTestStep().getId())
                 && this.securityCheck.getName().equals(securityCheck.getName())) {
             progressBar.setString(STATE_RUN);
-            progressBar.setBackground(Color.white);
+            progressBar.setBackground(javax.swing.UIManager.getColor("ProgressBar.background"));
         }
     }
 

@@ -158,8 +158,6 @@ public class WsdlInterfaceDesktopPanel extends ModelItemDesktopPanel<WsdlInterfa
 
     private Component buildWSITab() {
         wsiPanel = new JPanel(new BorderLayout());
-        wsiPanel.setBackground(Color.WHITE);
-        wsiPanel.setOpaque(true);
 
         wsiPanel.add(builderWsiToolbar(), BorderLayout.NORTH);
 

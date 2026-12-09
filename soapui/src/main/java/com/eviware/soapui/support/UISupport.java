@@ -675,7 +675,6 @@ public class UISupport {
         toolbar.putClientProperty(Options.HEADER_STYLE_KEY, HeaderStyle.SINGLE);
         toolbar.setBorder(BorderFactory.createEmptyBorder(3, 0, 3, 0));
         toolbar.setMinimumSize(new Dimension(20, 20));
-        toolbar.setBackground(Color.WHITE);
         return toolbar;
     }
 
@@ -687,7 +686,6 @@ public class UISupport {
         toolbar.putClientProperty(Options.HEADER_STYLE_KEY, HeaderStyle.SINGLE);
         toolbar.setBorder(BorderFactory.createEmptyBorder(2, 2, 2, 2));
         toolbar.setMinimumSize(new Dimension(20, 20));
-        toolbar.setBackground(Color.WHITE);
         return toolbar;
     }
 

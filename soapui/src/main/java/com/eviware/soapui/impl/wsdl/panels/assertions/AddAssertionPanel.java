@@ -447,13 +447,11 @@ public class AddAssertionPanel extends SimpleDialog {
                 }
                 getAssertionsTable().setRowHeight(40);
             }
-            if (isSelected) {
-                descText.setBackground(Color.LIGHT_GRAY);
-                form.getPanel().setBackground(Color.LIGHT_GRAY);
-            } else {
-                descText.setBackground(Color.WHITE);
-                form.getPanel().setBackground(Color.WHITE);
-            }
+            Color bg = isSelected ? table.getSelectionBackground() : table.getBackground();
+            Color fg = isSelected ? table.getSelectionForeground() : table.getForeground();
+            descText.setBackground(bg);
+            descText.setForeground(fg);
+            form.getPanel().setBackground(bg);
             return form.getPanel();
         }
     }
@@ -495,10 +493,12 @@ public class AddAssertionPanel extends SimpleDialog {
             if (disabled || !((CategoriesListTable) table).isSelectable(row)) {
                 label.setForeground(Color.GRAY);
             }
+            Color bg = isSelected ? table.getSelectionBackground() : table.getBackground();
+            form.getPanel().setBackground(bg);
             if (isSelected) {
-                form.getPanel().setBackground(Color.LIGHT_GRAY);
-            } else {
-                form.getPanel().setBackground(Color.WHITE);
+                label.setForeground(table.getSelectionForeground());
+            } else if (!disabled && ((CategoriesListTable) table).isSelectable(row)) {
+                label.setForeground(table.getForeground());
             }
             return form.getPanel();
         }

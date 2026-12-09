@@ -34,16 +34,21 @@ import com.eviware.soapui.model.support.TestPropertyListenerAdapter;
 import com.eviware.soapui.model.testsuite.TestProperty;
 import com.eviware.soapui.support.UISupport;
 import com.eviware.soapui.support.components.JXToolBar;
+import com.eviware.soapui.support.ui.ModernTheme;
 import org.apache.xmlbeans.impl.values.XmlValueDisconnectedException;
 
 import javax.swing.Box;
+import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.Insets;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 
@@ -104,10 +109,6 @@ public abstract class AbstractRestRequestDesktopPanel<T extends ModelItem, T2 ex
 
             JXToolBar topToolBar = UISupport.createToolbar();
 
-            JComponent submitButton = super.getSubmitButton();
-            topToolBar.add(submitButton);
-            topToolBar.add(getCancelButton());
-
             // insertButtons injects different buttons for different editors. It is overridden in other subclasses
             insertButtons(topToolBar);
 
@@ -127,6 +128,28 @@ public abstract class AbstractRestRequestDesktopPanel<T extends ModelItem, T2 ex
 
             //Hook for subclasses
             addTopToolbarComponents(topToolBar);
+
+            topToolBar.add(Box.createHorizontalStrut(6));
+
+            JComponent submitButton = super.getSubmitButton();
+            if (submitButton instanceof JButton) {
+                JButton sendBtn = (JButton) submitButton;
+                sendBtn.setHideActionText(false);
+                sendBtn.setText("Send");
+                sendBtn.setFont(sendBtn.getFont().deriveFont(Font.BOLD));
+                sendBtn.setForeground(Color.WHITE);
+                sendBtn.setBackground(ModernTheme.ACCENT_BLUE);
+                sendBtn.setOpaque(true);
+                sendBtn.setBorderPainted(false);
+                sendBtn.setMargin(new Insets(4, 12, 4, 12));
+                sendBtn.setMinimumSize(new Dimension(78, 30));
+                sendBtn.setPreferredSize(new Dimension(84, 30));
+                sendBtn.setMaximumSize(new Dimension(96, 32));
+                topToolBar.addFixed(sendBtn);
+            } else {
+                topToolBar.add(submitButton);
+            }
+            topToolBar.add(getCancelButton());
 
             topToolBar.add(Box.createHorizontalGlue());
             topToolBar.add(getTabsButton());

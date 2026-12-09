@@ -134,7 +134,6 @@ public class ProcessDialog extends JDialog implements RunnerContext {
     private Component buildLog() {
         logArea = new JTextArea();
         logArea.setEditable(false);
-        logArea.setBackground(Color.WHITE);
         JScrollPane scrollPane = new JScrollPane(logArea);
         scrollPane.setPreferredSize(new Dimension(500, 300));
 

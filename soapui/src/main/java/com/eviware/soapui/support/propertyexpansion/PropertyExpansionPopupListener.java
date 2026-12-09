@@ -315,10 +315,7 @@ public class PropertyExpansionPopupListener implements PopupMenuListener {
 
         JButton popupButton = new JButton();
         popupButton.setAction(new ShowPopupAction(textField, popupButton));
-        popupButton.setBackground(Color.WHITE);
-        popupButton.setForeground(Color.WHITE);
         popupButton.setBorder(null);
-        popupButton.setOpaque(true);
         JPanel panel = new JPanel(new BorderLayout());
         panel.add(textField, BorderLayout.CENTER);
         panel.add(popupButton, BorderLayout.EAST);

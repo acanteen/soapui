@@ -102,8 +102,6 @@ public class TestOnDemandPanel extends JPanel {
         super(new BorderLayout());
 
         this.testCase = testCase;
-        setBackground(Color.WHITE);
-        setOpaque(true);
 
         setValidator();
 

@@ -23,15 +23,21 @@ import com.eviware.soapui.impl.wsdl.support.HelpUrls;
 import com.eviware.soapui.impl.wsdl.teststeps.RestTestRequestInterface;
 import com.eviware.soapui.support.action.swing.SwingActionDelegate;
 import com.eviware.soapui.support.components.JXToolBar;
+import com.eviware.soapui.support.ui.ModernTheme;
 import org.apache.commons.lang.mutable.MutableBoolean;
 
 import javax.swing.Box;
+import javax.swing.DefaultListCellRenderer;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
+import javax.swing.JList;
 import javax.swing.JPanel;
 import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
 import java.awt.Dimension;
+import java.awt.Font;
 
 public class RestRequestDesktopPanel extends
         AbstractRestRequestDesktopPanel<RestRequestInterface, RestRequestInterface> {
@@ -105,12 +111,34 @@ public class RestRequestDesktopPanel extends
         JPanel methodPanel = new JPanel(new BorderLayout());
         JComboBox methodComboBox = new JComboBox(new RestRequestMethodModel(getRequest()));
         methodComboBox.setSelectedItem(getRequest().getMethod());
+        methodComboBox.setFont(methodComboBox.getFont().deriveFont(Font.BOLD));
+        methodComboBox.setRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(JList<?> list, Object value, int index,
+                                                          boolean isSelected, boolean cellHasFocus) {
+                JLabel label = (JLabel) super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+                label.setFont(label.getFont().deriveFont(Font.BOLD));
+                if (!isSelected && value != null) {
+                    label.setForeground(ModernTheme.getMethodColor(value.toString()));
+                }
+                return label;
+            }
+        });
+        if (methodComboBox.getSelectedItem() != null) {
+            methodComboBox.setForeground(ModernTheme.getMethodColor(methodComboBox.getSelectedItem().toString()));
+        }
+        methodComboBox.addActionListener(e -> {
+            Object selected = methodComboBox.getSelectedItem();
+            if (selected != null) {
+                methodComboBox.setForeground(ModernTheme.getMethodColor(selected.toString()));
+            }
+        });
 
         JLabel methodLabel = new JLabel("Method");
         methodPanel.add(methodLabel, BorderLayout.NORTH);
         methodPanel.add(methodComboBox, BorderLayout.SOUTH);
-        methodPanel.setMinimumSize(new Dimension(75, STANDARD_TOOLBAR_HEIGHT));
-        methodPanel.setMaximumSize(new Dimension(75, STANDARD_TOOLBAR_HEIGHT + 10));
+        methodPanel.setMinimumSize(new Dimension(90, STANDARD_TOOLBAR_HEIGHT));
+        methodPanel.setMaximumSize(new Dimension(100, STANDARD_TOOLBAR_HEIGHT + 10));
         return methodPanel;
     }
 

@@ -66,7 +66,6 @@ class ParametersField extends JPanel {
         textField = new JTextField(paramsString);
         textField.setEditable(false);
         textField.setCursor(Cursor.getPredefinedCursor(Cursor.TEXT_CURSOR));
-        textField.setBackground(Color.WHITE);
         textField.setName(PARAMETERS_FIELD);
         setToolTipText(paramsString);
         super.setLayout(new BorderLayout());

@@ -17,6 +17,7 @@
 package com.eviware.soapui.support.xml;
 
 import com.eviware.soapui.support.UISupport;
+import com.eviware.soapui.support.ui.ModernTheme;
 import com.eviware.soapui.support.xml.actions.EnableLineNumbersAction;
 import com.eviware.soapui.support.xml.actions.FormatXmlAction;
 import com.eviware.soapui.support.xml.actions.GoToLineAction;
@@ -27,6 +28,8 @@ import com.eviware.soapui.ui.support.FindAndReplaceDialogView;
 import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
 import org.fife.ui.rsyntaxtextarea.SyntaxConstants;
 import org.fife.ui.rsyntaxtextarea.TokenMakerFactory;
+import org.fife.ui.rsyntaxtextarea.folding.Fold;
+import org.fife.ui.rsyntaxtextarea.folding.FoldManager;
 import org.fife.ui.rtextarea.RTextScrollPane;
 
 import javax.mail.internet.ContentType;
@@ -43,7 +46,35 @@ public class SyntaxEditorUtil {
     }
 
     public static RSyntaxTextArea createDefaultJsonSyntaxTextArea() {
-        return createDefaultSyntaxTextArea(SyntaxConstants.SYNTAX_STYLE_XML);
+        return createDefaultSyntaxTextArea(SyntaxConstants.SYNTAX_STYLE_JAVASCRIPT);
+    }
+
+    /**
+     * Collapses or expands all code folds in the given {@link RSyntaxTextArea}.
+     */
+    public static void setAllFoldsCollapsed(RSyntaxTextArea editor, boolean collapsed) {
+        if (editor == null) {
+            return;
+        }
+        FoldManager foldManager = editor.getFoldManager();
+        if (foldManager == null || !foldManager.isCodeFoldingSupportedAndEnabled()) {
+            return;
+        }
+        foldManager.reparse();
+        for (int i = 0; i < foldManager.getFoldCount(); i++) {
+            setFoldCollapsedRecursive(foldManager.getFold(i), collapsed);
+        }
+        editor.repaint();
+    }
+
+    private static void setFoldCollapsedRecursive(Fold fold, boolean collapsed) {
+        if (fold == null) {
+            return;
+        }
+        fold.setCollapsed(collapsed);
+        for (int i = 0; i < fold.getChildCount(); i++) {
+            setFoldCollapsedRecursive(fold.getChild(i), collapsed);
+        }
     }
 
     public static RSyntaxTextArea createDefaultJavaScriptSyntaxTextArea() {
@@ -65,7 +96,7 @@ public class SyntaxEditorUtil {
         textArea.setCodeFoldingEnabled(true);
         textArea.setAntiAliasingEnabled(true);
         textArea.setCaretPosition(0);
-        textArea.setBorder(BorderFactory.createMatteBorder(0, 2, 0, 0, Color.WHITE));
+        ModernTheme.styleCodeEditor(textArea);
         return textArea;
     }
 

@@ -96,7 +96,6 @@ public abstract class ShowConfigFileAction extends AbstractAction {
         private Component buildContent() {
             contentArea = new JTextArea();
             contentArea.setEditable(false);
-            contentArea.setBackground(Color.WHITE);
             JScrollPane scrollPane = new JScrollPane(contentArea);
             scrollPane.setPreferredSize(new Dimension(500, 300));
 

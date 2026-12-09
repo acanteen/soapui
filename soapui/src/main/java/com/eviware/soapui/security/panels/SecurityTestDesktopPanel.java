@@ -230,7 +230,6 @@ public class SecurityTestDesktopPanel extends KeySensitiveModelItemDesktopPanel<
         progressPanel.add(progressBar);
 
         progressBar.setMinimumSize(new Dimension(0, 200));
-        progressBar.setBackground(Color.WHITE);
 
         cntLabel = new JLabel("");
         cntLabel.setForeground(Color.white);

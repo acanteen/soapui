@@ -70,15 +70,6 @@ public class JInspectorPanelImpl extends JPanel implements PropertyChangeListene
         mainSplit = new JSplitPane(
                 orientation == SwingConstants.LEFT || orientation == SwingConstants.RIGHT ? JSplitPane.HORIZONTAL_SPLIT
                         : JSplitPane.VERTICAL_SPLIT);
-        BasicSplitPaneUI basic = (BasicSplitPaneUI) mainSplit.getUI();
-        basic.getDivider().setBorder(new LineBorder(Color.WHITE, 1) {
-            @Override
-            public void paintBorder(Component c, Graphics g, int x, int y, int width, int height) {
-                g.setColor(Color.LIGHT_GRAY);
-                g.drawLine(c.getWidth() - 1, 0, c.getWidth() - 1, c.getHeight());
-            }
-
-        });
         mainSplit.setDividerSize(5);
         mainSplit.setBorder(null);
         mainSplit.setOneTouchExpandable(false);
@@ -93,13 +84,8 @@ public class JInspectorPanelImpl extends JPanel implements PropertyChangeListene
             mainSplit.setRightComponent(contentComponent);
             JPanel p = new JPanel(new BorderLayout());
             p.add(toolbar);
-            p.setBorder(new LineBorder(Color.WHITE, 1) {
-                @Override
-                public void paintBorder(Component c, Graphics g, int x, int y, int width, int height) {
-                    g.setColor(Color.LIGHT_GRAY);
-                    g.drawLine(c.getWidth() - 1, 0, c.getWidth() - 1, c.getHeight());
-                }
-            });
+            Color borderColor = javax.swing.UIManager.getColor("Component.borderColor");
+            p.setBorder(BorderFactory.createMatteBorder(0, 0, 0, 1, borderColor != null ? borderColor : Color.LIGHT_GRAY));
             toolbar.setBorder(BorderFactory.createEmptyBorder(2, 3, 0, 4));
             mainSplit.setLeftComponent(inspectorPanel);
             mainSplit.setResizeWeight(0.2);
@@ -136,8 +122,6 @@ public class JInspectorPanelImpl extends JPanel implements PropertyChangeListene
         if (orientation == SwingConstants.TOP || orientation == SwingConstants.BOTTOM) {
             inspectToolbar.addSpace(10);
         }
-        inspectToolbar.setBackground(Color.WHITE);
-        inspectToolbar.setOpaque(true);
         return inspectToolbar;
     }
 
@@ -352,7 +336,6 @@ public class JInspectorPanelImpl extends JPanel implements PropertyChangeListene
             currentInspector = inspector;
 
             button.setSelected(true);
-            button.setBackground(Color.WHITE);
 
             if (!inspectorPanel.isVisible()) {
                 inspectorPanel.setVisible(true);

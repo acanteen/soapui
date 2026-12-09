@@ -94,11 +94,16 @@ public abstract class JTableFactory {
     }
 
     public static void applyStripesToRenderer(int row, Component defaultRenderer) {
-        if (row % 2 == 0) {
-            defaultRenderer.setBackground(new Color(241, 244, 247));
-        } else {
-            defaultRenderer.setBackground(Color.WHITE);
+        Color tableBg = javax.swing.UIManager.getColor("Table.background");
+        Color altBg = javax.swing.UIManager.getColor("Table.alternateRowColor");
+        if (row % 2 == 0 && altBg != null) {
+            defaultRenderer.setBackground(altBg);
+        } else if (tableBg != null) {
+            defaultRenderer.setBackground(tableBg);
         }
-        defaultRenderer.setForeground(Color.BLACK);
+        Color tableFg = javax.swing.UIManager.getColor("Table.foreground");
+        if (tableFg != null) {
+            defaultRenderer.setForeground(tableFg);
+        }
     }
 }

@@ -58,10 +58,7 @@ public class Editor<T extends EditorDocument> extends JPanel implements Property
         this.document = document;
         document.addPropertyChangeListener(EditorDocument.DOCUMENT_PROPERTY, this);
 
-        setBackground(Color.WHITE);
         inputTabs = new JTabbedPane(JTabbedPane.LEFT, JTabbedPane.SCROLL_TAB_LAYOUT);
-
-        prettifyTabbedPaneUI();
 
         inputTabs.setFont(inputTabs.getFont().deriveFont(8));
         inputTabsChangeListener = new InputTabsChangeListener();
@@ -72,14 +69,7 @@ public class Editor<T extends EditorDocument> extends JPanel implements Property
     }
 
     private void prettifyTabbedPaneUI() {
-        if (!UISupport.isMac()) {
-            // For some reason the tabs get very wide in some L&Fs. Workaround is to replace the UI.
-            if (inputTabs.getUI().getClass().getSimpleName().equals("WindowsTabbedPaneUI")) {
-                inputTabs.setUI(new VerticalWindowsTabbedPaneUI());
-            } else {
-                inputTabs.setUI(new VerticalMetalTabbedPaneUI());
-            }
-        }
+        // Handled natively by ModernTheme (FlatLaf)
     }
 
     public void addEditorView(EditorView<T> editorView) {

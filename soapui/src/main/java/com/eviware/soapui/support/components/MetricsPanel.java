@@ -44,7 +44,6 @@ public class MetricsPanel extends JPanel {
 
     public MetricsPanel() {
         super(new VerticalLayout());
-        setBackground(Color.WHITE);
     }
 
     public MetricsSection addSection(String name) {
@@ -132,18 +131,11 @@ public class MetricsPanel extends JPanel {
             }
 
             table.getTableHeader().setReorderingAllowed(false);
-            table.getTableHeader().setBackground(Color.WHITE);
 
             JScrollPane scrollPane = new JScrollPane(table);
             scrollPane.setBorder(BorderFactory.createEmptyBorder(0, 14, 0, 14));
             form.addComponent(scrollPane);
             table.setPreferredScrollableViewportSize(new Dimension(100, 250));
-            scrollPane.setBackground(Color.WHITE);
-            scrollPane.getViewport().setBackground(Color.WHITE);
-            scrollPane.setOpaque(true);
-
-            table.setBackground(Color.WHITE);
-            table.setOpaque(true);
 
             return table;
         }
@@ -183,11 +175,7 @@ public class MetricsPanel extends JPanel {
         public JPanel finish() {
             addSpace(7);
 
-            JPanel formPanel = getPanel();
-            formPanel.setBackground(Color.WHITE);
-            formPanel.setOpaque(true);
-
-            return formPanel;
+            return getPanel();
         }
 
         public Metric addMetric(String labelText, ImageIcon icon, boolean isHyperlink) {
@@ -214,7 +202,6 @@ public class MetricsPanel extends JPanel {
             }
 
             textField.setBorder(BorderFactory.createEmptyBorder(2, 0, 0, 0));
-            textField.setBackground(Color.WHITE);
 
             Metric metric = new Metric(textField);
             metrics.put(labelText, metric);

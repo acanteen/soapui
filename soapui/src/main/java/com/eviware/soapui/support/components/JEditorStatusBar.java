@@ -55,9 +55,7 @@ public class JEditorStatusBar extends JPanel implements CaretListener {
         infoLabel = new JLabel();
         infoLabel.setVisible(false);
 
-        caretLabel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 1, 0, 0, Color.LIGHT_GRAY),
-                BorderFactory.createMatteBorder(0, 1, 0, 0, Color.WHITE)));
+        caretLabel.setBorder(BorderFactory.createEmptyBorder(0, 4, 0, 4));
 
         ButtonBarBuilder builder = new ButtonBarBuilder(this);
         builder.addGriddedGrowing(infoLabel);
@@ -66,9 +64,7 @@ public class JEditorStatusBar extends JPanel implements CaretListener {
         statusPanel = new JPanel(new BorderLayout());
         statusPanel.setPreferredSize(new Dimension(60, 16));
 
-        statusPanel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 1, 0, 0, Color.LIGHT_GRAY),
-                BorderFactory.createMatteBorder(0, 1, 0, 0, Color.WHITE)));
+        statusPanel.setBorder(BorderFactory.createEmptyBorder(0, 4, 0, 4));
 
         builder.addFixed(statusPanel);
         builder.addFixed(caretLabel);

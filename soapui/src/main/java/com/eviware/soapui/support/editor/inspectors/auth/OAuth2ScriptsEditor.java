@@ -135,7 +135,6 @@ public class OAuth2ScriptsEditor extends JPanel {
         List<String> currentScripts = profile.getAutomationJavaScripts();
         scriptsPanel = new JPanel();
         scriptsPanel.setLayout(new BoxLayout(scriptsPanel, BoxLayout.Y_AXIS));
-        scriptsPanel.setBackground(Color.WHITE);
         int numberOfFields = Math.max(2, currentScripts.size());
         for (int index = 0; index < numberOfFields; index++) {
             RSyntaxTextArea scriptField = SyntaxEditorUtil.createDefaultJavaScriptSyntaxTextArea();

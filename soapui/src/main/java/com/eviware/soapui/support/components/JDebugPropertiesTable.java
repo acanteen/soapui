@@ -61,8 +61,6 @@ public class JDebugPropertiesTable<T> {
         table.getColumnModel().getColumn(1).setHeaderValue("Value");
         table.getColumnModel().getColumn(0).setCellRenderer(new PropertiesTableCellRenderer());
         table.getColumnModel().getColumn(1).setCellRenderer(new PropertiesTableCellRenderer());
-
-        table.setBackground(Color.WHITE);
     }
 
     public void removeNotify() {

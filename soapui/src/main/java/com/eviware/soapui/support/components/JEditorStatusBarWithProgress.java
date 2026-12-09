@@ -31,9 +31,7 @@ public class JEditorStatusBarWithProgress extends JEditorStatusBar {
 
     private void initProgressBar() {
         progressBar = new JProgressBar();
-        progressBar.setBackground(Color.WHITE);
-        progressBar.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createEmptyBorder(2, 2, 2, 3),
-                BorderFactory.createMatteBorder(0, 0, 1, 1, Color.LIGHT_GRAY)));
+        progressBar.setBorder(BorderFactory.createEmptyBorder(2, 2, 2, 3));
 
         setStatusComponent(progressBar);
     }

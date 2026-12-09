@@ -68,7 +68,6 @@ public class StatisticsHistoryDesktopPanel extends DefaultDesktopPanel {
         historyGraph = new JStatisticsHistoryGraph(loadTest);
 
         JScrollPane scrollPane = new JScrollPane(historyGraph);
-        scrollPane.getViewport().setBackground(Color.WHITE);
         scrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_ALWAYS);
 
         panel = UISupport.buildPanelWithToolbarAndStatusBar(buildToolbar(), scrollPane, historyGraph.getLegend());

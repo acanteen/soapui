@@ -64,8 +64,6 @@ public class WSPartsTable extends JPanel {
                 .setCellEditor(new DefaultCellEditor(new JComboBox(new String[]{"Content", "Element"})));
 
         JScrollPane scrollPane = new JScrollPane(partsTable);
-        scrollPane.setBackground(Color.WHITE);
-        scrollPane.setOpaque(true);
         add(scrollPane, BorderLayout.CENTER);
         add(buildToolbar(), BorderLayout.NORTH);
 

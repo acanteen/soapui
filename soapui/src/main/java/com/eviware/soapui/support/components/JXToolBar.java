@@ -25,6 +25,7 @@ import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JToolBar;
+import javax.swing.UIManager;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
@@ -38,11 +39,9 @@ public class JXToolBar extends JToolBar {
     @Override
     public void paintComponent(Graphics g) {
         super.paintComponent(g);
-        g.setColor(Color.WHITE);
-        g.fillRect(0, 0, getWidth(), getHeight());
-        g.setColor(Color.LIGHT_GRAY);
+        Color border = UIManager.getColor("Component.borderColor");
+        g.setColor(border != null ? border : Color.LIGHT_GRAY);
         g.drawLine(0, getHeight() - 1, getWidth(), getHeight() - 1);
-        paintChildren(g);
     }
 
     public <T extends JComponent> T addFixed(T component) {

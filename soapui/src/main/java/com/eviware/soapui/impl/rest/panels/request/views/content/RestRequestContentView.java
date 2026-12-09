@@ -26,17 +26,27 @@ import com.eviware.soapui.impl.support.http.HttpRequestContentView;
 import com.eviware.soapui.impl.support.panels.AbstractHttpXmlRequestDesktopPanel.HttpRequestMessageEditor;
 import com.eviware.soapui.impl.wsdl.support.xsd.SampleXmlUtil;
 import com.eviware.soapui.model.iface.Request;
+import com.eviware.soapui.support.JsonUtil;
 import com.eviware.soapui.support.UISupport;
 import com.eviware.soapui.support.components.JXToolBar;
 import com.eviware.soapui.support.types.StringList;
 import com.eviware.soapui.support.types.TupleList;
+import com.eviware.soapui.support.xml.SyntaxEditorUtil;
+import com.eviware.soapui.support.xml.XmlUtils;
+import com.fasterxml.jackson.databind.JsonNode;
 import org.apache.xmlbeans.SchemaType;
 import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
 
 import javax.swing.AbstractAction;
 import javax.swing.Action;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
+import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
+import javax.swing.SwingUtilities;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.event.ActionEvent;
@@ -48,6 +58,12 @@ public class RestRequestContentView extends HttpRequestContentView {
     private RestRequestInterface restRequest;
     private JButton recreateButton;
     private FormatJsonAction formatJsonAction;
+    private JButton formatButton;
+    private JButton collapseAllButton;
+    private JButton expandAllButton;
+    private JCheckBox autoFormatCheckBox;
+    private JCheckBox wrapLinesCheckBox;
+    private boolean autoFormattingPaste;
 
     @SuppressWarnings("unchecked")
     public RestRequestContentView(HttpRequestMessageEditor restRequestMessageEditor, RestRequestInterface restRequest) {
@@ -75,22 +91,93 @@ public class RestRequestContentView extends HttpRequestContentView {
     }
 
     protected Component buildToolbar() {
-        JXToolBar toolbar = UISupport.createToolbar();
+        JPanel toolbarContainer = new JPanel(new BorderLayout());
 
-        addMediaTypeCombo(toolbar);
-        toolbar.addSeparator();
+        JXToolBar primaryBar = UISupport.createToolbar();
+        addMediaTypeCombo(primaryBar);
+        primaryBar.addSeparator();
 
         recreateButton = UISupport.createActionButton(new CreateDefaultRepresentationAction(), true);
         recreateButton.setEnabled(canRecreate());
-        toolbar.addFixed(recreateButton);
+        primaryBar.addFixed(recreateButton);
+        primaryBar.addSeparator();
 
-        toolbar.addSeparator();
+        addPostQueryCheckBox(primaryBar);
 
-        addPostQueryCheckBox(toolbar);
+        JXToolBar editorBar = UISupport.createToolbar();
 
-        toolbar.setMinimumSize(new Dimension(50, 20));
+        formatButton = new JButton("Beautify");
+        formatButton.setToolTipText("Format JSON / XML body (Alt+F)");
+        formatButton.setFocusable(false);
+        formatButton.addActionListener(e -> formatCurrentBody());
+        editorBar.addFixed(formatButton);
 
-        return toolbar;
+        autoFormatCheckBox = new JCheckBox("Auto-Format", isAutoFormatJson());
+        autoFormatCheckBox.setToolTipText("Automatically pretty-print valid JSON when pasted or loaded");
+        autoFormatCheckBox.setOpaque(false);
+        autoFormatCheckBox.addActionListener(e -> setAutoFormatJson(autoFormatCheckBox.isSelected()));
+        editorBar.add(autoFormatCheckBox);
+
+        editorBar.addSeparator();
+
+        collapseAllButton = new JButton("Collapse All");
+        collapseAllButton.setToolTipText("Collapse all foldable JSON/XML blocks");
+        collapseAllButton.setFocusable(false);
+        collapseAllButton.addActionListener(e -> SyntaxEditorUtil.setAllFoldsCollapsed(getContentEditor(), true));
+        editorBar.addFixed(collapseAllButton);
+
+        expandAllButton = new JButton("Expand All");
+        expandAllButton.setToolTipText("Expand all foldable JSON/XML blocks");
+        expandAllButton.setFocusable(false);
+        expandAllButton.addActionListener(e -> SyntaxEditorUtil.setAllFoldsCollapsed(getContentEditor(), false));
+        editorBar.addFixed(expandAllButton);
+
+        wrapLinesCheckBox = new JCheckBox("Wrap", false);
+        wrapLinesCheckBox.setToolTipText("Wrap long lines in body editor");
+        wrapLinesCheckBox.setOpaque(false);
+        wrapLinesCheckBox.addActionListener(e -> {
+            RSyntaxTextArea editor = getContentEditor();
+            if (editor != null) {
+                editor.setLineWrap(wrapLinesCheckBox.isSelected());
+                editor.setWrapStyleWord(wrapLinesCheckBox.isSelected());
+            }
+        });
+        editorBar.add(wrapLinesCheckBox);
+
+        toolbarContainer.add(primaryBar, BorderLayout.NORTH);
+        toolbarContainer.add(editorBar, BorderLayout.SOUTH);
+        toolbarContainer.setMinimumSize(new Dimension(50, 44));
+
+        return toolbarContainer;
+    }
+
+    private void formatCurrentBody() {
+        RSyntaxTextArea editor = getContentEditor();
+        if (editor == null) {
+            return;
+        }
+        String text = editor.getText();
+        if (text == null || text.trim().isEmpty()) {
+            return;
+        }
+        if (isFormatJsonEnable() && JsonUtil.isValidJson(text)) {
+            try {
+                JsonNode node = JsonUtil.parseTrimmedTextToJsonNode(text);
+                if (node != null) {
+                    editor.setText(JsonUtil.format(node));
+                    editor.setCaretPosition(0);
+                    editor.getFoldManager().reparse();
+                }
+            } catch (Exception ignored) {
+            }
+        } else if (XmlUtils.seemsToBeXml(text)) {
+            try {
+                editor.setText(XmlUtils.prettyPrintXml(text));
+                editor.setCaretPosition(0);
+                editor.getFoldManager().reparse();
+            } catch (Exception ignored) {
+            }
+        }
     }
 
     @Override
@@ -99,6 +186,43 @@ public class RestRequestContentView extends HttpRequestContentView {
         formatJsonAction = new FormatJsonAction(editArea);
         inputPopup.addSeparator();
         inputPopup.add(formatJsonAction);
+
+        // Auto-format large single-insertion pastes when Auto-Format is enabled for JSON
+        editArea.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                if (autoFormattingPaste || !isAutoFormatJson() || !isFormatJsonEnable()) {
+                    return;
+                }
+                if (e.getLength() > 1) {
+                    SwingUtilities.invokeLater(() -> {
+                        if (autoFormattingPaste) {
+                            return;
+                        }
+                        String current = editArea.getText();
+                        String formatted = formatIfAutoFormatJson(current);
+                        if (formatted != null && !formatted.equals(current)) {
+                            autoFormattingPaste = true;
+                            try {
+                                editArea.setText(formatted);
+                                editArea.setCaretPosition(0);
+                                editArea.getFoldManager().reparse();
+                            } finally {
+                                autoFormattingPaste = false;
+                            }
+                        }
+                    });
+                }
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+            }
+        });
     }
 
     public void propertyChange(PropertyChangeEvent evt) {

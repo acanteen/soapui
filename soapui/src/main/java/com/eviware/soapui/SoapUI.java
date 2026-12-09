@@ -142,7 +142,11 @@ import javax.swing.JEditorPane;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JMenu;
+import com.eviware.soapui.support.ui.ModernTheme;
+import com.formdev.flatlaf.FlatClientProperties;
+import javax.swing.ButtonGroup;
 import javax.swing.JMenuBar;
+import javax.swing.JRadioButtonMenuItem;
 import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
@@ -307,6 +311,11 @@ public class SoapUI {
     private SoapUI() {
     }
 
+    @Override
+    public int hashCode() {
+        return super.hashCode();
+    }
+
     static String getVersion(String versionPropertyName) {
         String version = System.getProperty(versionPropertyName);
         if (version != null) {
@@ -408,14 +417,9 @@ public class SoapUI {
         createToolbarSeparator();
 
         mainToolbar.addGlue();
-        searchField = new JTextField(20) {
-            @Override
-            public void paintComponent(Graphics g) {
-                super.paintComponent(g);
-                g.setColor(Color.LIGHT_GRAY);
-                g.drawRect(0, 0, getWidth() - 1, getHeight() - 1);
-            }
-        };
+        searchField = new JTextField(18);
+        searchField.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Search forum...");
+        searchField.setMaximumSize(new Dimension(220, 28));
         searchField.addKeyListener(new KeyAdapter() {
             @Override
             public void keyTyped(KeyEvent e) {
@@ -425,22 +429,10 @@ public class SoapUI {
             }
         });
 
-        JLabel searchLabel = new JLabel("Search Forum");
-        // Extra width to avoid label to be truncated
-        searchLabel.setPreferredSize(new Dimension(
-                (int) (searchLabel.getPreferredSize().getWidth() * 1.1),
-                (int) searchLabel.getPreferredSize().getHeight()));
-        mainToolbar.addFixed(searchLabel);
-        mainToolbar.addSeparator(new Dimension(3, 3));
         mainToolbar.addFixed(searchField);
         mainToolbar.add(new ToolbarForumSearchAction());
         mainToolbar.add(new ShowOnlineHelpAction(HelpUrls.USERGUIDE_HELP_URL));
-        for (int i = 0; i < mainToolbar.getComponentCount(); i++) {
-            if (mainToolbar.getComponent(i) instanceof JComponent) {
-                ((JComponent) mainToolbar.getComponent(i)).setBorder(BorderFactory.createEmptyBorder(4, 2, 4, 2));
-            }
-        }
-        mainToolbar.setBorder(BorderFactory.createEmptyBorder());
+        mainToolbar.setBorder(BorderFactory.createEmptyBorder(4, 8, 4, 8));
         return mainToolbar;
     }
 
@@ -456,29 +448,25 @@ public class SoapUI {
 
     private void createEndpointExplorerButton() {
         endpointExplorerButtonPanel = new JPanel(new BorderLayout());
-        endpointExplorerButtonPanel.setPreferredSize(new Dimension(130, 32));
-        endpointExplorerButtonPanel.setMaximumSize(new Dimension(130, 32));
-        endpointExplorerButton = new RoundButton(6);
+        endpointExplorerButtonPanel.setOpaque(false);
+        endpointExplorerButtonPanel.setPreferredSize(new Dimension(136, 30));
+        endpointExplorerButtonPanel.setMaximumSize(new Dimension(136, 30));
+        endpointExplorerButton = new JButton("Endpoint Explorer");
+        endpointExplorerButton.setFocusable(false);
         endpointExplorerButton.setForeground(Color.WHITE);
-        endpointExplorerButton.setBackground(new Color(52, 137, 209));
-        endpointExplorerButton.setText("Endpoint Explorer");
-        if (UISupport.isMac()) {
-            endpointExplorerButton.setOpaque(false);
-        }
+        endpointExplorerButton.setBackground(ModernTheme.ACCENT_BLUE);
         EndpointExplorerAction action = new EndpointExplorerAction();
         endpointExplorerButton.addActionListener(action);
         endpointExplorerButton.addMouseListener(new MouseListener() {
 
             @Override
             public void mouseEntered(MouseEvent e) {
-                endpointExplorerButton.setBackground(new Color(39, 104, 158));
-                endpointExplorerButton.repaint();
+                endpointExplorerButton.setBackground(ModernTheme.ACCENT_BLUE_HOVER);
             }
 
             @Override
             public void mouseExited(MouseEvent e) {
-                endpointExplorerButton.setBackground(new Color(52, 137, 209));
-                endpointExplorerButton.repaint();
+                endpointExplorerButton.setBackground(ModernTheme.ACCENT_BLUE);
             }
 
             public void mouseClicked(MouseEvent e) {
@@ -505,26 +493,42 @@ public class SoapUI {
     }
 
     private JMenuBar buildMainMenu() {
-        menuBar = new JMenuBar() {
-            @Override
-            public void paintComponent(Graphics g) {
-                super.paintComponent(g);
-                g.setColor(Color.WHITE);
-                g.fillRect(0, 0, getWidth(), getHeight());
-                g.setColor(Color.LIGHT_GRAY);
-                g.drawLine(0, getHeight() - 1, getWidth(), getHeight() - 1);
-            }
-        };
-        menuBar.setBorder(BorderFactory.createEmptyBorder());
+        menuBar = new JMenuBar();
         menuBar.add(buildFileMenu());
         menuBar.add(buildProjectMenu());
         menuBar.add(buildSuiteMenu());
         menuBar.add(buildCaseMenu());
         menuBar.add(buildStepMenu());
         menuBar.add(buildToolsMenu());
+        menuBar.add(buildViewMenu());
         menuBar.add(buildDesktopMenu());
         menuBar.add(buildHelpMenu());
         return menuBar;
+    }
+
+    private JMenu buildViewMenu() {
+        JMenu viewMenu = new JMenu("View");
+        viewMenu.setMnemonic(KeyEvent.VK_V);
+        JMenu themeMenu = new JMenu("Theme");
+        ButtonGroup themeGroup = new ButtonGroup();
+
+        for (ModernTheme.ThemeMode mode : ModernTheme.ThemeMode.values()) {
+            JRadioButtonMenuItem item = new JRadioButtonMenuItem(
+                    mode.getDisplayName(),
+                    ModernTheme.getCurrentMode() == mode);
+            item.addActionListener(e -> {
+                ModernTheme.applyTheme(mode);
+                if (frame != null) {
+                    SwingUtilities.updateComponentTreeUI(frame);
+                    ModernTheme.refreshOpenEditors(frame);
+                }
+            });
+            themeGroup.add(item);
+            themeMenu.add(item);
+        }
+
+        viewMenu.add(themeMenu);
+        return viewMenu;
     }
 
     public static ThreadPoolExecutor getThreadPool() {
@@ -794,14 +798,6 @@ public class SoapUI {
 
                 startSoapUI(mainArgs, "SoapUI " + SOAPUI_VERSION + " " + brandedTitleExt, standaloneSoapUICore);
 
-                if (getSettings().getBoolean(UISettings.SHOW_STARTUP_PAGE) && !isBrowserDisabled()) {
-                    SwingUtilities.invokeLater(new Runnable() {
-                        public void run() {
-                            showStarterPage();
-                        }
-                    });
-                }
-
                 if (isCommandLine()) {
                     Analytics.trackAction(SoapUIActions.PRODUCT_STARTED_FROM_CMD);
                 }
@@ -881,33 +877,9 @@ public class SoapUI {
         }
     }
 
-    private static void setBackgroundsToWhite() {
-        UIManager.put("Button.background", Color.WHITE);
-        UIManager.put("Panel.background", Color.WHITE);
-        UIManager.put("MenuBar.background", Color.WHITE);
-        UIManager.put("ComboBox.background", Color.WHITE);
-        UIManager.put("TableHeader.background", Color.WHITE);
-        UIManager.put("ToolBar.background", Color.WHITE);
-        UIManager.put("TabbedPane.background", Color.LIGHT_GRAY);
-        UIManager.put("TabbedPane.selected", Color.WHITE);
-        UIManager.put("Label.background", Color.WHITE);
-        UIManager.put("CheckBox.background", Color.WHITE);
-        UIManager.put("Desktop.background", Color.WHITE);
-        UIManager.put("ProgressBar.background", Color.WHITE);
-        UIManager.put("InternalFrame.background", Color.WHITE);
-        UIManager.put("SplitPane.background", Color.WHITE);
-        UIManager.put("ScrollBar.background", Color.WHITE);
-        UIManager.put("Spinner.background", Color.WHITE);
-        UIManager.put("OptionPane.background", Color.WHITE);
-        UIManager.put("ToggleButton.background", Color.WHITE);
-        UIManager.put("Slider.background", Color.WHITE);
-        UIManager.put("RadioButton.background", Color.WHITE);
-        UIManager.put("ScrollPane.background", Color.WHITE);
-    }
-
     public static void main(String[] args) throws Exception {
         WebstartUtilCore.init();
-        setBackgroundsToWhite();
+        ModernTheme.init();
         mainArgs = args;
 
         SecureTools.setTrustSSL();
@@ -1345,7 +1317,6 @@ public class SoapUI {
             applyProxyButton.getAction().putValue(Action.SHORT_DESCRIPTION, "Proxy Setting: None");
         }
         applyProxyButton.setSelected(ProxyUtils.isProxyEnabled());
-        UIManager.put("ToggleButton.select", Color.WHITE);
         SwingUtilities.updateComponentTreeUI(applyProxyButton);
     }
 
