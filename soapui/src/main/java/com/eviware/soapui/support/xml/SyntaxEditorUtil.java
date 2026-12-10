@@ -17,6 +17,7 @@
 package com.eviware.soapui.support.xml;
 
 import com.eviware.soapui.support.UISupport;
+import com.eviware.soapui.support.components.IncrementalFindBar;
 import com.eviware.soapui.support.ui.ModernTheme;
 import com.eviware.soapui.support.xml.actions.EnableLineNumbersAction;
 import com.eviware.soapui.support.xml.actions.FormatXmlAction;
@@ -123,16 +124,13 @@ public class SyntaxEditorUtil {
         FormatXmlAction formatXmlAction = null;
         if (!readOnly) {
             formatXmlAction = new FormatXmlAction(editor);
-            FindAndReplaceDialogView findAndReplaceDialog = new FindAndReplaceDialogView(editor);
             popupMenu.insert(formatXmlAction, 1);
-            popupMenu.addSeparator();
-            popupMenu.add(findAndReplaceDialog);
-            if (UISupport.isMac()) {
-                editor.getInputMap().put(KeyStroke.getKeyStroke("meta F"), findAndReplaceDialog);
-            } else {
-                editor.getInputMap().put(KeyStroke.getKeyStroke("ctrl F"), findAndReplaceDialog);
-            }
         }
+        // find works in read-only editors too; replace is only offered when the editor is editable
+        FindAndReplaceDialogView findAndReplaceDialog = new FindAndReplaceDialogView(editor);
+        popupMenu.addSeparator();
+        popupMenu.add(findAndReplaceDialog);
+        IncrementalFindBar.installShortcuts(editor, findAndReplaceDialog);
         popupMenu.addSeparator();
         popupMenu.add(goToLineAction);
         popupMenu.add(enableLineNumbersAction);

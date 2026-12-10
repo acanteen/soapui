@@ -32,16 +32,17 @@ This document summarizes the UI/UX modernization changes made on top of SoapUI `
 ### 1. Build & Dependencies
 - [`pom.xml`](pom.xml): Added `<flatlaf.version>3.5.4</flatlaf.version>`.
 - [`soapui/pom.xml`](soapui/pom.xml): Added `com.formdev:flatlaf:${flatlaf.version}` dependency.
+- Added `com.formdev:flatlaf-fonts-jetbrains-mono` (`<flatlaf-fonts-jetbrains-mono.version>2.304</flatlaf-fonts-jetbrains-mono.version>`), which bundles the JetBrains Mono editor font (SIL Open Font License). The launchers and installer pick it up from `lib/` like every other dependency.
 
 ### 2. Theme System, Shell & Startup Behavior
 - [`soapui/src/main/java/com/eviware/soapui/support/ui/ModernTheme.java`](soapui/src/main/java/com/eviware/soapui/support/ui/ModernTheme.java) *(new)*:
   - Defines `ThemeMode.DARK` (`"Dark"`) and `ThemeMode.LIGHT` (`"Light"`), persisted under `soapui.modern.theme.v3`.
-  - Configures `FlatDarculaLaf` / `FlatIntelliJLaf` and shared design tokens (rounded 8px control arcs, pill scrollbars/progress bars, JetBrains Blue focus accent `#3574F0`, underlined 30px tabs, 5px splitters, `Segoe UI` 13pt UI font, `JetBrains Mono` / `Cascadia Code` / `Consolas` 13pt code font).
+  - Configures `FlatMacDarkLaf` / `FlatMacLightLaf` on macOS and `FlatDarkLaf` / `FlatLightLaf` on Windows and Linux, plus shared design tokens (rounded 8px control arcs, pill scrollbars/progress bars, JetBrains Blue focus accent `#3574F0`, underlined 30px tabs, 5px splitters). See section 8 for fonts.
   - Provides `styleCodeEditor(RSyntaxTextArea)`, `styleCodeScrollPane(RTextScrollPane)`, `refreshOpenEditors(Component)`, and `getMethodColor(String)`.
 - [`soapui/src/main/java/com/eviware/soapui/SoapUI.java`](soapui/src/main/java/com/eviware/soapui/SoapUI.java):
   - Calls `ModernTheme.init()` in `main()` and removes `setBackgroundsToWhite()` and `UIManager.put("ToggleButton.select", Color.WHITE)`.
   - Adds **View > Theme** (`buildViewMenu()`) for live Dark/Light switching.
-  - Cleans up the main menu bar and toolbar (FlatLaf `PLACEHOLDER_TEXT` `"Search forum..."` on `searchField`, replaced `RoundButton` on **Endpoint Explorer** with a `ModernTheme.ACCENT_BLUE` `JButton`).
+  - Cleans up the main menu bar and toolbar (replaced `RoundButton` on **Endpoint Explorer** with a `ModernTheme.ACCENT_BLUE` `JButton`; the forum search box was later replaced by a memory indicator, see section 8).
   - Removes automatic `showStarterPage()` invocation from `SoapUIRunner.run()`.
 - [`soapui/src/main/java/com/eviware/soapui/StandaloneSoapUICore.java`](soapui/src/main/java/com/eviware/soapui/StandaloneSoapUICore.java):
   - Replaces legacy JGoodies `PlasticXPLookAndFeel` / `SkyBluer` / `SoapUITheme` / system L&F setup in `initSoapUILookAndFeel()` with `ModernTheme.init()`.
@@ -112,6 +113,28 @@ Measured on the 286 MB `Malibu-RPQ-Suite` project: the 8 largest requests (8–3
 | Typing in the 34 MB request | — | keystrokes up to ~220 ms, mostly GC from copying the full text per keystroke (not yet addressed) |
 
 A large SOAP test step run four times back to back (with the UI thread kept busy) ends with the model and the open step editor on the last response.
+
+### 8. Native Look, Fonts, Toolbar & Incremental Find
+- **Platform themes** — [`ModernTheme.java`](soapui/src/main/java/com/eviware/soapui/support/ui/ModernTheme.java): macOS uses FlatLaf's macOS Dark/Light themes; Windows and Linux use FlatLaf Dark/Light (FlatLaf draws the Windows 10/11 title bar with the menu bar embedded). The saved Dark/Light choice is unchanged. On macOS the main window's title bar takes the theme's background (`apple.awt.transparentTitleBar`) and its title text is hidden, because macOS would draw it in the system appearance's colour. The macOS system properties (`apple.laf.useScreenMenuBar`, application name) are now set at the start of `main()`, before the look and feel is installed.
+- **Fonts** — the interface no longer forces a font. The old code asked for Segoe UI / Inter / SF Pro Text and, on a Mac, ended up with the generic `SansSerif`; FlatLaf's platform default is now used (Helvetica Neue on macOS, Segoe UI on Windows). Code and payload editors default to the bundled **JetBrains Mono 13** instead of Courier 11 (`UISupport.getEditorFont()`), so they look the same on every platform. A font chosen in **Preferences > Editor Settings** still wins and is now also applied on theme switches (`styleCodeEditor` used to override it). A stored value equal to the old default (`Courier 11`) is treated as "not chosen".
+- **Toolbar** — the "Search forum..." box and its button are gone (the **Forum** button stays). In their place, [`MemoryIndicator`](soapui/src/main/java/com/eviware/soapui/support/components/MemoryIndicator.java) shows Java heap use (e.g. *Memory 1.2 GB / 6.0 GB*), turns orange above 75% and red above 90%, and opens the **memory log** when clicked.
+- **Error count on the log tabs** — [`LogBadge`](soapui/src/main/java/com/eviware/soapui/support/log/LogBadge.java) puts a red count on the **error log** tab for errors logged while that log isn't open, so they're noticed with the log panel collapsed. It clears when the log is opened. (The log panel already starts collapsed unless **Show Log Tabs** is on in Preferences.)
+- **Incremental find** — new [`IncrementalFindBar`](soapui/src/main/java/com/eviware/soapui/support/components/IncrementalFindBar.java) and [`TextSearch`](soapui/src/main/java/com/eviware/soapui/support/components/TextSearch.java) replace the three modal Find/Replace dialogs (`XmlSourceEditorView`'s inner dialog, `ui.support.FindAndReplaceDialogView`, `support.actions.FindAndReplaceDialog` for text components) in the SOAP/XML, JSON, Groovy and plain-text editors:
+  - **⌘F / Ctrl+F** opens a bar over the top-right of the editor. Each keystroke searches, highlights every match on screen, jumps to the nearest match at or after the cursor, and shows *3 of 17* (or *No results* with a warning outline).
+  - **Enter / Shift+Enter** go to the next / previous match, wrapping around; also **F3 / Shift+F3**, and **⌘G / Shift+⌘G** on macOS (Ctrl+G stays *Go To Line*). **Esc** closes the bar and leaves the current match selected.
+  - Options: **Aa** match case, **W** whole words, **.\*** regular expression (an invalid pattern shows an error outline and tooltip).
+  - The **›** toggle shows a Replace row with **Replace** and **Replace All** (one undo step in syntax editors). It isn't offered in read-only editors such as responses. Find now also works in the read-only editors created by `SyntaxEditorUtil`.
+  - Large payloads: the search runs on a background thread over one copy of the text, made once per document change; typing waits 150 ms for a pause in documents over 200,000 characters; only matches in the visible part of the editor are highlighted (at most 2,000), and at most 1,000,000 matches are collected. The old dialog's *Selected Lines* scope and *Backward* direction were dropped (Shift+Enter searches backwards).
+
+Measured on the 34 MB request in `Malibu-RPQ-Suite`, typing a query one character every 60 ms:
+
+| Query | Matches | Longest UI pause while typing | Result shown after last key |
+|---|---|---|---|
+| `soapenv:Envelope` | 2 | 9 ms | ~0.2–0.4 s |
+| `SOAPENV:ENVELOPE` (case-insensitive) | 2 | 6 ms | ~0.2 s |
+| `<` | 563,317 | 4 ms | ~0.2 s |
+
+Next / previous match: under 5 ms. Tests: [`TextSearchTest`](soapui/src/test/java/com/eviware/soapui/support/components/TextSearchTest.java), [`IncrementalFindBarTest`](soapui/src/test/java/com/eviware/soapui/support/components/IncrementalFindBarTest.java).
 
 ## Build, Run & Verification
 

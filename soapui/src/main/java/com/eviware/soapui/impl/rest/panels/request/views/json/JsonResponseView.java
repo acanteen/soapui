@@ -27,6 +27,7 @@ import com.eviware.soapui.support.JsonUtil;
 import com.eviware.soapui.support.UISupport;
 import com.eviware.soapui.support.ui.ModernTheme;
 import com.eviware.soapui.support.actions.FindAndReplaceDialog;
+import com.eviware.soapui.support.components.IncrementalFindBar;
 import com.eviware.soapui.support.actions.FindAndReplaceable;
 import com.eviware.soapui.support.components.JXToolBar;
 import com.eviware.soapui.support.editor.views.AbstractXmlEditorView;
@@ -207,6 +208,7 @@ public class JsonResponseView extends AbstractXmlEditorView<HttpResponseDocument
     private void buildPopup(JPopupMenu inputPopup, FindAndReplaceableTextArea editArea) {
         formatJsonAction = new FormatJsonAction(editArea);
         findAndReplaceDialog = new FindAndReplaceDialog(editArea);
+        IncrementalFindBar.installShortcuts(editArea, findAndReplaceDialog);
         enableLineNumbersAction = new EnableLineNumbersAction(editorScrollPane, "Toggle Line Numbers");
         goToLineAction = new GoToLineAction(editArea, "Go To Line");
         saveJsonAction = new SaveJsonTextAreaAction(editArea, "Save");

@@ -17,6 +17,7 @@
 package com.eviware.soapui.support.actions;
 
 import com.eviware.soapui.support.UISupport;
+import com.eviware.soapui.support.components.IncrementalFindBar;
 import com.eviware.soapui.support.xml.ProxyFindAndReplacable;
 import com.jgoodies.forms.builder.ButtonBarBuilder;
 
@@ -32,13 +33,15 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
 import javax.swing.SwingUtilities;
+import javax.swing.text.JTextComponent;
 import java.awt.BorderLayout;
 import java.awt.GridLayout;
 import java.awt.Window;
 import java.awt.event.ActionEvent;
 
 /**
- * Find-and-Replace dialog for a JXmlTextArea
+ * Find-and-Replace for a text component. Text editors get the incremental {@link IncrementalFindBar}; the classic
+ * dialog below is kept for targets that are not text components.
  *
  * @author Ole.Matzura
  */
@@ -61,11 +64,7 @@ public class FindAndReplaceDialog extends AbstractAction {
 
     public FindAndReplaceDialog(FindAndReplaceable target) {
         super("Find / Replace");
-        if (UISupport.isMac()) {
-            putValue(Action.ACCELERATOR_KEY, UISupport.getKeyStroke("meta F"));
-        } else {
-            putValue(Action.ACCELERATOR_KEY, UISupport.getKeyStroke("control F"));
-        }
+        putValue(Action.ACCELERATOR_KEY, IncrementalFindBar.findKeyStroke());
         this.target = new ProxyFindAndReplacable(target);
     }
 
@@ -74,6 +73,12 @@ public class FindAndReplaceDialog extends AbstractAction {
     }
 
     public void show() {
+        if (target.getEditComponent() instanceof JTextComponent) {
+            JTextComponent textComponent = (JTextComponent) target.getEditComponent();
+            IncrementalFindBar.open(textComponent, target.isEditable());
+            return;
+        }
+
         if (dialog == null) {
             buildDialog();
         }
