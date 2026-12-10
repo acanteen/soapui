@@ -149,7 +149,6 @@ public class WsdlTestRequestDesktopPanel extends AbstractWsdlRequestDesktopPanel
             }
             case VALID: {
                 assertionInspector.setIcon(UISupport.createImageIcon("/valid_assertion.gif"));
-                inspectorPanel.deactivate();
                 break;
             }
         }

@@ -201,8 +201,7 @@ public class GraphQLRequestTestStepDesktopPanel extends
                 break;
             }
             case VALID: {
-                assertionInspector.setIcon(UISupport.createImageIcon("/vFalid_assertion.gif"));
-                inspectorPanel.deactivate();
+                assertionInspector.setIcon(UISupport.createImageIcon("/valid_assertion.gif"));
                 break;
             }
         }

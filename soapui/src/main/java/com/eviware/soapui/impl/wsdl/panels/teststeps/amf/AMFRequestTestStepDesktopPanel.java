@@ -1005,7 +1005,6 @@ public class AMFRequestTestStepDesktopPanel extends ModelItemDesktopPanel<AMFReq
             }
             case VALID: {
                 assertionInspector.setIcon(UISupport.createImageIcon("/valid_assertion.gif"));
-                inspectorPanel.deactivate();
                 break;
             }
         }

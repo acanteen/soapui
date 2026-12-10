@@ -159,7 +159,6 @@ public class RestTestRequestDesktopPanel extends AbstractRestRequestDesktopPanel
             }
             case VALID: {
                 assertionInspector.setIcon(UISupport.createImageIcon("/valid_assertion.gif"));
-                inspectorPanel.deactivate();
                 break;
             }
         }

@@ -129,7 +129,6 @@ public class WsdlMockResponseStepDesktopPanel extends AbstractWsdlMockResponseDe
             }
             case VALID: {
                 assertionInspector.setIcon(UISupport.createImageIcon("/valid_assertion.gif"));
-                inspectorPanel.deactivate();
                 break;
             }
         }

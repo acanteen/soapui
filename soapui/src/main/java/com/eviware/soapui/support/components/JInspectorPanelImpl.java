@@ -307,7 +307,9 @@ public class JInspectorPanelImpl extends JPanel implements PropertyChangeListene
 
     public void setCurrentInspector(String string) {
         for (Inspector inspector : inspectors) {
-            if (inspector.getTitle().equals(string)) {
+            // titles often carry a count, e.g. "Assertions (2)"
+            String title = inspector.getTitle();
+            if (title.equals(string) || title.startsWith(string + " (")) {
                 activate(inspector);
                 break;
             }
