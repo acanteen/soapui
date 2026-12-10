@@ -316,9 +316,9 @@ public class HttpTestRequestDesktopPanel extends
 
         if (SoapUI.getTestMonitor().hasRunningLoadTest(getRequest().getTestCase())
                 || SoapUI.getTestMonitor().hasRunningSecurityTest(getModelItem().getTestCase())) {
-            getRequest().removeSubmitListener(this);
+            getRequest().removeSubmitListener(getEdtSubmitListener());
         } else {
-            getRequest().addSubmitListener(this);
+            getRequest().addSubmitListener(getEdtSubmitListener());
         }
     }
 

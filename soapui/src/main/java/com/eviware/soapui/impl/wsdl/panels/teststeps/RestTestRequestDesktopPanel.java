@@ -223,9 +223,9 @@ public class RestTestRequestDesktopPanel extends AbstractRestRequestDesktopPanel
 
         if (SoapUI.getTestMonitor().hasRunningLoadTest(getRequest().getTestCase())
                 || SoapUI.getTestMonitor().hasRunningSecurityTest(getRequest().getTestCase())) {
-            getRequest().removeSubmitListener(this);
+            getRequest().removeSubmitListener(getEdtSubmitListener());
         } else {
-            getRequest().addSubmitListener(this);
+            getRequest().addSubmitListener(getEdtSubmitListener());
         }
     }
 

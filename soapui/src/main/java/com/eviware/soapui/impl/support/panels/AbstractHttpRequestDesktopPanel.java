@@ -84,6 +84,14 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.util.Collections;
+import java.util.Set;
+import java.util.WeakHashMap;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 /**
  * Abstract DesktopPanel for HttpRequests
@@ -166,7 +174,7 @@ public abstract class AbstractHttpRequestDesktopPanel<T extends ModelItem, T2 ex
         initializeFields();
         setEndpointsModel(request);
 
-        request.addSubmitListener(this);
+        request.addSubmitListener(edtSubmitListener);
         request.addPropertyChangeListener(this);
 
         add(buildContent(), BorderLayout.CENTER);
@@ -570,6 +578,82 @@ public abstract class AbstractHttpRequestDesktopPanel<T extends ModelItem, T2 ex
         }
     }
 
+    /**
+     * Returns the listener this panel registers on its request. Submits run on worker threads (and test runs on the
+     * runner thread), but this panel's {@link #beforeSubmit} and {@link #afterSubmit} update Swing components, so
+     * they are forwarded to the event dispatch thread. FlatLaf throws IllegalStateException for some of these
+     * updates when made from any other thread, and off-EDT document updates can lock up the UI.
+     */
+    protected SubmitListener getEdtSubmitListener() {
+        return edtSubmitListener;
+    }
+
+    private final SubmitListener edtSubmitListener = new EdtSubmitListener();
+    private final Set<Submit> responseSetOffEdt = Collections.synchronizedSet(
+            Collections.newSetFromMap(new WeakHashMap<Submit, Boolean>()));
+    private static final long BEFORE_SUBMIT_EDT_TIMEOUT_SECONDS = 10;
+
+    private class EdtSubmitListener implements SubmitListener {
+        public boolean beforeSubmit(final Submit submit, final SubmitContext context) {
+            if (SwingUtilities.isEventDispatchThread()) {
+                return AbstractHttpRequestDesktopPanel.this.beforeSubmit(submit, context);
+            }
+
+            FutureTask<Boolean> task = new FutureTask<Boolean>(new Callable<Boolean>() {
+                public Boolean call() {
+                    return AbstractHttpRequestDesktopPanel.this.beforeSubmit(submit, context);
+                }
+            });
+            SwingUtilities.invokeLater(task);
+            try {
+                // Bounded wait: if the event dispatch thread is itself blocked waiting for this submit, proceed
+                // rather than deadlock; the panel update still runs once the EDT is free.
+                return task.get(BEFORE_SUBMIT_EDT_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return false;
+            } catch (ExecutionException e) {
+                SoapUI.logError(e.getCause());
+                return true;
+            } catch (TimeoutException e) {
+                log.warn("Timed out waiting for the UI before submitting [" + request.getName() + "]; continuing");
+                return true;
+            }
+        }
+
+        public void afterSubmit(final Submit submit, final SubmitContext context) {
+            if (SwingUtilities.isEventDispatchThread()) {
+                AbstractHttpRequestDesktopPanel.this.afterSubmit(submit, context);
+                return;
+            }
+
+            if (submit.getRequest() == request) {
+                Status status = submit.getStatus();
+                HttpResponse response = (HttpResponse) submit.getResponse();
+                if (response != null) {
+                    // Pretty-printing a large response is expensive and its result is cached, so do it here on the
+                    // worker thread rather than on the event dispatch thread when the editor first reads it.
+                    try {
+                        response.getContentAsString();
+                    } catch (RuntimeException e) {
+                        SoapUI.logError(e);
+                    }
+                }
+                // Update the model here, in submit order, as before; only the panel update moves to the EDT
+                if (status == Status.FINISHED || status == Status.ERROR) {
+                    request.setResponse(response, context);
+                    responseSetOffEdt.add(submit);
+                }
+            }
+
+            SwingUtilities.invokeLater(new Runnable() {
+                public void run() {
+                    AbstractHttpRequestDesktopPanel.this.afterSubmit(submit, context);
+                }
+            });
+        }
+    }
+
     public class SubmitAction extends AbstractAction {
         public SubmitAction() {
             putValue(Action.SMALL_ICON, UISupport.createImageIcon("/submit_request.gif"));
@@ -642,12 +726,15 @@ public abstract class AbstractHttpRequestDesktopPanel<T extends ModelItem, T2 ex
 
         Status status = submit.getStatus();
         HttpResponse response = (HttpResponse) submit.getResponse();
-        if (status == Status.FINISHED || status == Status.ERROR) {
+        // When the submit finished on a worker thread, EdtSubmitListener already set the response there, in submit
+        // order; setting it again here, later, could replace a newer response (e.g. in a looping test case).
+        boolean responseAlreadySet = responseSetOffEdt.remove(submit);
+        if ((status == Status.FINISHED || status == Status.ERROR) && !responseAlreadySet) {
             request.setResponse(response, context);
         }
 
         if (hasClosed) {
-            request.removeSubmitListener(this);
+            request.removeSubmitListener(edtSubmitListener);
             return;
         }
 
@@ -683,7 +770,10 @@ public abstract class AbstractHttpRequestDesktopPanel<T extends ModelItem, T2 ex
                     requestTabs.setSelectedIndex(1);
                 }
 
-                responseEditor.requestFocus();
+                // Don't steal focus when the response arrives in a tab the user isn't looking at
+                if (isShowing()) {
+                    responseEditor.requestFocus();
+                }
             }
         }
 
@@ -715,13 +805,13 @@ public abstract class AbstractHttpRequestDesktopPanel<T extends ModelItem, T2 ex
 
                 hasClosed = true;
             } else {
-                request.removeSubmitListener(this);
+                request.removeSubmitListener(edtSubmitListener);
             }
         } else if (submit != null && submit.getStatus() == Submit.Status.RUNNING) {
             submit.cancel();
             hasClosed = true;
         } else {
-            request.removeSubmitListener(this);
+            request.removeSubmitListener(edtSubmitListener);
         }
 
         request.removePropertyChangeListener(this);

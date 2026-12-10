@@ -23,6 +23,7 @@ import com.eviware.soapui.support.editor.xml.XmlDocument;
 import com.eviware.soapui.support.editor.xml.XmlEditor;
 import com.eviware.soapui.support.editor.xml.XmlEditorView;
 
+import javax.swing.SwingUtilities;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
@@ -41,6 +42,7 @@ public abstract class AbstractXmlEditorView<T extends XmlDocument> implements Xm
     private PropertyChangeSupport propertyChangeSupport = new PropertyChangeSupport(this);
     private T xmlDocument;
     private boolean editorDocumentChanged;
+    private volatile boolean edtUpdatePending;
     private Set<EditorLocationListener<T>> listeners = new HashSet<>();
     private XmlEditor<T> editor;
     private final String viewId;
@@ -143,11 +145,37 @@ public abstract class AbstractXmlEditorView<T extends XmlDocument> implements Xm
 
     public void propertyChange(PropertyChangeEvent evt) {
         if (evt.getSource() == this.xmlDocument && evt.getPropertyName().equals(EditorDocument.DOCUMENT_PROPERTY)) {
-            if (isActive()) {
-                documentUpdated();
-            } else {
-                editorDocumentChanged = true;
+            if (!SwingUtilities.isEventDispatchThread()) {
+                // Documents change on submit and test-runner threads, but documentUpdated() updates Swing
+                // components, so hop to the EDT. Changes that arrive before the update runs are coalesced:
+                // documentUpdated() always reads the latest content.
+                // Read the content on this thread first: for responses this does the (cached) pretty-printing,
+                // which would otherwise run on the EDT.
+                try {
+                    xmlDocument.getDocumentContent(EditorDocument.Format.XML).getContentAsString();
+                } catch (RuntimeException e) {
+                    // The EDT update reads the content again and handles the problem there
+                }
+                if (!edtUpdatePending) {
+                    edtUpdatePending = true;
+                    SwingUtilities.invokeLater(new Runnable() {
+                        public void run() {
+                            edtUpdatePending = false;
+                            onDocumentChanged();
+                        }
+                    });
+                }
+                return;
             }
+            onDocumentChanged();
+        }
+    }
+
+    private void onDocumentChanged() {
+        if (isActive()) {
+            documentUpdated();
+        } else {
+            editorDocumentChanged = true;
         }
     }
 

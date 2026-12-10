@@ -90,6 +90,29 @@ Removed hardcoded `Color.WHITE` fills, backgrounds, borders, and legacy UI deleg
 
 ---
 
+### 7. Large Payload Performance & Thread Safety
+Large SOAP/XML messages (tested with 8–34 MB request bodies, 8 tabs open, 8 requests sent at once) froze the UI for up to ~2 s per response, and every send threw `IllegalStateException` once FlatLaf was introduced.
+
+- **Submit callbacks on the EDT** — [`AbstractHttpRequestDesktopPanel.java`](soapui/src/main/java/com/eviware/soapui/impl/support/panels/AbstractHttpRequestDesktopPanel.java): the panel now registers an `EdtSubmitListener` adapter. `beforeSubmit` / `afterSubmit` previously ran on the submit worker thread and touched Swing components (FlatLaf's `FlatProgressBarUI` throws `IllegalStateException` for off-EDT `setIndeterminate`, which aborted `afterSubmit` before the status message, auto-validation and submit cleanup). The model is still updated on the worker, in submit order (`request.setResponse`, after pretty-printing the response there); only the panel update moves to the EDT, so a looping test case can't have a newer response replaced by an older one. `beforeSubmit` waits for the EDT for at most 10 s, then proceeds, so a UI thread that is itself waiting on the submit cannot deadlock. The SOAP/REST/HTTP/GraphQL test-step panels register the same adapter. Focus is no longer pulled to the response editor of a tab that isn't showing.
+- **Editor document updates on the EDT** — [`AbstractXmlEditorView.java`](soapui/src/main/java/com/eviware/soapui/support/editor/views/AbstractXmlEditorView.java): document changes fired from submit/test-runner threads read (and so pretty-print) the content on that thread, then update the editor on the EDT, coalescing bursts. [`JsonResponseView.java`](soapui/src/main/java/com/eviware/soapui/impl/rest/panels/request/views/json/JsonResponseView.java) likewise formats the JSON on the delivering thread and sets the text on the EDT. (The large-document folding rule below applies to the XML editor only; the JSON view still re-parses folds after each response.)
+- **Highlighting kept, whole-document measuring removed** — new [`LargeDocumentSyntaxTextArea`](soapui/src/main/java/org/fife/ui/rsyntaxtextarea/LargeDocumentSyntaxTextArea.java) / [`LargeDocumentSyntaxView`](soapui/src/main/java/org/fife/ui/rsyntaxtextarea/LargeDocumentSyntaxView.java) (in RSyntaxTextArea's package because the hooks are package-private): for documents ≥ 500,000 characters, line widths for the horizontal scrollbar are computed from character counts instead of running the XML highlighter over every line. Used by `XmlSourceEditorView` and `SyntaxEditorUtil`.
+- **Hidden tabs update lazily** — [`XmlSourceEditorView.java`](soapui/src/main/java/com/eviware/soapui/support/editor/views/xml/source/XmlSourceEditorView.java): a large content change for an editor that isn't showing is applied when it is shown (or when its text is read, validated or a location is set).
+- **Code folding off by default for large documents** — same file: above the threshold a bar reads *"Large document (N MB): code folding is off to keep the editor responsive"* with a **Turn on folding** button. Syntax highlighting stays on.
+- **Heap limit** — GUI launchers [`soapui.sh`](soapui-installer/src/dist/bin/soapui.sh) / [`soapui.bat`](soapui-installer/src/dist/bin/soapui.bat) (and `dist_standalone`) use `-XX:MaxRAMPercentage=50` instead of `-Xmx1024m`; the install4j memory calculation is capped at 4096 MB instead of 1000 MB. Command-line runners are unchanged.
+
+Measured on the 286 MB `Malibu-RPQ-Suite` project: the 8 largest requests (8–34 MB) open as tabs, 8 sends per round against a local echo server, 3 rounds. Each round also checks that every response editor shows exactly its response (8/8 every round):
+
+| | Before | After |
+|---|---|---|
+| Open 8 tabs | 6.3 s | 3.5 s |
+| Longest UI freeze per round of sends | 1.2–1.9 s | 0.11–0.18 s |
+| Total UI freeze per round of sends | 3.7–5.7 s | 0.2–0.5 s |
+| `IllegalStateException` per send | 1 | 0 |
+| First view of a tab with a new 8–34 MB response | (paid when it arrived) | about 0.5–0.7 s |
+| Typing in the 34 MB request | — | keystrokes up to ~220 ms, mostly GC from copying the full text per keystroke (not yet addressed) |
+
+A large SOAP test step run four times back to back (with the UI thread kept busy) ends with the model and the open step editor on the last response.
+
 ## Build, Run & Verification
 
 ### Maven Commands (Windows)

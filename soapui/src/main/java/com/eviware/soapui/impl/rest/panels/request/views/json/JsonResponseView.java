@@ -43,6 +43,7 @@ import org.fife.ui.rsyntaxtextarea.SyntaxConstants;
 import org.fife.ui.rtextarea.RTextScrollPane;
 
 import javax.swing.AbstractAction;
+import javax.swing.SwingUtilities;
 import javax.swing.Action;
 import javax.swing.ButtonGroup;
 import javax.swing.JButton;
@@ -221,25 +222,34 @@ public class JsonResponseView extends AbstractXmlEditorView<HttpResponseDocument
     }
 
     protected void setEditorContent(HttpResponse httpResponse) {
-        this.lastResponse = httpResponse;
+        applyEditorContent(httpResponse, computeEditorContent(httpResponse));
+    }
+
+    /**
+     * Returns the text to show for the response; null when it is not JSON. Thread-safe, so the (possibly expensive)
+     * formatting can run on the thread that delivered the response.
+     */
+    private String computeEditorContent(HttpResponse httpResponse) {
         if (httpResponse == null || httpResponse.getContentAsString() == null) {
+            return "";
+        }
+        String raw = httpResponse.getContentAsString();
+        if (!JsonUtil.seemsToBeJsonContentType(httpResponse.getContentType())) {
+            return null;
+        }
+        return prettyMode ? formatJsonResponse(raw) : raw;
+    }
+
+    private void applyEditorContent(HttpResponse httpResponse, String content) {
+        this.lastResponse = httpResponse;
+        if (content == null) {
+            contentEditor.setText("The content you are trying to view cannot be viewed as JSON");
+        } else if (content.isEmpty()) {
             contentEditor.setText("");
         } else {
-            String raw = httpResponse.getContentAsString();
-            String content;
-
-            if (JsonUtil.seemsToBeJsonContentType(httpResponse.getContentType())) {
-                if (!prettyMode) {
-                    content = raw;
-                } else {
-                    content = formatJsonResponse(raw);
-                }
-                contentEditor.setText(content);
-                contentEditor.setCaretPosition(0);
-                contentEditor.getFoldManager().reparse();
-            } else {
-                contentEditor.setText("The content you are trying to view cannot be viewed as JSON");
-            }
+            contentEditor.setText(content);
+            contentEditor.setCaretPosition(0);
+            contentEditor.getFoldManager().reparse();
         }
     }
 
@@ -258,7 +268,24 @@ public class JsonResponseView extends AbstractXmlEditorView<HttpResponseDocument
         return raw;
     }
 
-    public void propertyChange(PropertyChangeEvent evt) {
+    public void propertyChange(final PropertyChangeEvent evt) {
+        if (!SwingUtilities.isEventDispatchThread()) {
+            // Responses arrive on submit/test-runner threads; format here, then update the editor on the EDT
+            if (evt.getPropertyName().equals(AbstractHttpRequestInterface.RESPONSE_PROPERTY)) {
+                final HttpResponse response = (HttpResponse) evt.getNewValue();
+                final String content = computeEditorContent(response);
+                SwingUtilities.invokeLater(new Runnable() {
+                    public void run() {
+                        if (!updatingRequest) {
+                            updatingRequest = true;
+                            applyEditorContent(response, content);
+                            updatingRequest = false;
+                        }
+                    }
+                });
+            }
+            return;
+        }
         if (evt.getPropertyName().equals(AbstractHttpRequestInterface.RESPONSE_PROPERTY) && !updatingRequest) {
             updatingRequest = true;
             setEditorContent(((HttpResponse) evt.getNewValue()));

@@ -348,8 +348,8 @@
                   <property name="script">
                     <object class="com.install4j.api.beans.ScriptProperty">
                       <property name="value" type="string">long xx = Math.round(SystemInfo.getPhysicalMemory() * 0.5 / 1024 / 1024);
-                        if (xx &gt; 1000) {
-                        xx = 1000;
+                        if (xx &gt; 4096) {
+                        xx = 4096;
                         }
                         return xx;</property>
                     </object>

@@ -25,6 +25,7 @@ import com.eviware.soapui.support.xml.actions.InsertBase64FileTextAreaAction;
 import com.eviware.soapui.support.xml.actions.LoadXmlTextAreaAction;
 import com.eviware.soapui.support.xml.actions.SaveXmlTextAreaAction;
 import com.eviware.soapui.ui.support.FindAndReplaceDialogView;
+import org.fife.ui.rsyntaxtextarea.LargeDocumentSyntaxTextArea;
 import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
 import org.fife.ui.rsyntaxtextarea.SyntaxConstants;
 import org.fife.ui.rsyntaxtextarea.TokenMakerFactory;
@@ -101,7 +102,7 @@ public class SyntaxEditorUtil {
     }
 
     private static RSyntaxTextArea createDefaultSyntaxTextArea(String type) {
-        RSyntaxTextArea textArea = new RSyntaxTextArea();
+        RSyntaxTextArea textArea = new LargeDocumentSyntaxTextArea();
         textArea.setSyntaxEditingStyle(type);
         return decorateSyntaxArea(textArea);
     }

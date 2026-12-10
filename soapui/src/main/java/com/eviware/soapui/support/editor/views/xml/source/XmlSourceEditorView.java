@@ -47,6 +47,8 @@ import com.jgoodies.forms.builder.ButtonBarBuilder;
 import org.apache.xmlbeans.XmlError;
 import org.apache.xmlbeans.XmlException;
 import org.apache.xmlbeans.XmlOptions;
+import org.fife.ui.rsyntaxtextarea.LargeDocumentSyntaxTextArea;
+import org.fife.ui.rsyntaxtextarea.LargeDocumentSyntaxView;
 import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
 import org.fife.ui.rsyntaxtextarea.SyntaxConstants;
 import org.fife.ui.rsyntaxtextarea.Theme;
@@ -74,17 +76,22 @@ import javax.swing.JSeparator;
 import javax.swing.JSplitPane;
 import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
 import javax.swing.event.CaretListener;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.Document;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.Rectangle;
 import java.awt.Toolkit;
 import java.awt.Window;
 import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.awt.event.HierarchyEvent;
+import java.awt.event.HierarchyListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.IOException;
@@ -109,6 +116,14 @@ public class XmlSourceEditorView<T extends ModelItem> extends AbstractXmlEditorV
     private JScrollPane errorScrollPane;
     private DefaultListModel errorListModel;
     private boolean updating;
+    // A large content change that arrived while this editor was not showing (e.g. a response in a background tab);
+    // applied when the editor is shown or its text is needed.
+    private boolean deferredUpdate;
+    // Code folding re-parses the whole document on the EDT after every change, so it is off by default for large
+    // documents (syntax highlighting stays on); the user can turn it back on from the bar above the editor.
+    private boolean foldingRequestedForLargeDocument;
+    private JPanel largeDocumentBar;
+    private JLabel largeDocumentLabel;
     public boolean isLocating;
     private JPopupMenu inputPopup;
     private PreviewCorner previewCorner;
@@ -136,7 +151,7 @@ public class XmlSourceEditorView<T extends ModelItem> extends AbstractXmlEditorV
     }
 
     protected void buildUI() {
-        editArea = new RSyntaxTextArea(20, 60);
+        editArea = new LargeDocumentSyntaxTextArea(20, 60);
 
         try {
             Theme theme = Theme.load(XmlSourceEditorView.class.getResourceAsStream(RSYNTAXAREA_THEME));
@@ -148,6 +163,13 @@ public class XmlSourceEditorView<T extends ModelItem> extends AbstractXmlEditorV
         editArea.setSyntaxEditingStyle(SyntaxConstants.SYNTAX_STYLE_XML);
         editArea.setFont(UISupport.getEditorFont());
         editArea.setCodeFoldingEnabled(true);
+        editArea.addHierarchyListener(new HierarchyListener() {
+            public void hierarchyChanged(HierarchyEvent e) {
+                if ((e.getChangeFlags() & HierarchyEvent.SHOWING_CHANGED) != 0 && editArea.isShowing()) {
+                    flushDeferredUpdate();
+                }
+            }
+        });
         editArea.setAntiAliasingEnabled(true);
         editArea.setMinimumSize(new Dimension(50, 50));
         editArea.setCaretPosition(0);
@@ -226,7 +248,10 @@ public class XmlSourceEditorView<T extends ModelItem> extends AbstractXmlEditorV
         editorScrollPane.setFoldIndicatorEnabled(true);
         p.add(editorScrollPane, BorderLayout.CENTER);
 
-        splitter.setTopComponent(editorScrollPane);
+        JPanel editorPanel = new JPanel(new BorderLayout());
+        editorPanel.add(buildLargeDocumentBar(), BorderLayout.NORTH);
+        editorPanel.add(editorScrollPane, BorderLayout.CENTER);
+        splitter.setTopComponent(editorPanel);
         splitter.setBottomComponent(errorScrollPane);
         splitter.setDividerLocation(1.0);
         splitter.setBorder(null);
@@ -702,6 +727,7 @@ public class XmlSourceEditorView<T extends ModelItem> extends AbstractXmlEditorV
 
     @Override
     public void setLocation(EditorLocation<XmlDocument> location) {
+        flushDeferredUpdate();
         int line = location.getLine() - 1;
         if (line >= 0) {
             try {
@@ -750,10 +776,12 @@ public class XmlSourceEditorView<T extends ModelItem> extends AbstractXmlEditorV
         if (editArea == null) {
             return null;
         }
+        flushDeferredUpdate();
         return editArea.getText();
     }
 
     public boolean validate() {
+        flushDeferredUpdate();
         ValidationError[] errors = validateXml(PropertyExpander.expandProperties(getModelItem(), editArea.getText()));
 
         errorListModel.clear();
@@ -774,9 +802,72 @@ public class XmlSourceEditorView<T extends ModelItem> extends AbstractXmlEditorV
         }
     }
 
+    /**
+     * Setting a multi-megabyte document is expensive on the event dispatch thread (building the text model,
+     * syntax state and code folds), so do it only once the editor is actually visible.
+     */
+    private JComponent buildLargeDocumentBar() {
+        largeDocumentBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 3));
+        largeDocumentBar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, UIManager.getColor("Separator.foreground")));
+        largeDocumentLabel = new JLabel();
+        largeDocumentBar.add(largeDocumentLabel);
+        JButton enableFolding = new JButton("Turn on folding");
+        enableFolding.putClientProperty("JButton.buttonType", "borderless");
+        enableFolding.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                foldingRequestedForLargeDocument = true;
+                largeDocumentBar.setVisible(false);
+                editArea.setCodeFoldingEnabled(true);
+            }
+        });
+        largeDocumentBar.add(enableFolding);
+        largeDocumentBar.setVisible(false);
+        return largeDocumentBar;
+    }
+
+    /**
+     * Turns code folding off for large documents unless the user turned it on. Called before the text is set so
+     * the fold parser never runs over the large document.
+     */
+    private void updateFoldingForContentSize(int length) {
+        if (largeDocumentBar == null) {
+            return;
+        }
+        boolean large = length >= LargeDocumentSyntaxView.LARGE_DOCUMENT_THRESHOLD;
+        boolean folding = !large || foldingRequestedForLargeDocument;
+        if (editArea.isCodeFoldingEnabled() != folding) {
+            editArea.setCodeFoldingEnabled(folding);
+        }
+        if (large && !folding) {
+            largeDocumentLabel.setText(String.format("Large document (%.1f MB): code folding is off to keep the editor responsive.",
+                    length / (1024.0 * 1024.0)));
+        }
+        largeDocumentBar.setVisible(large && !folding);
+    }
+
+    private boolean shouldDeferUpdate() {
+        if (editArea == null || editArea.isShowing() || getDocument() == null) {
+            return false;
+        }
+        String content = getDocument().getDocumentContent(EditorDocument.Format.XML).getContentAsString();
+        return content != null && content.length() >= LargeDocumentSyntaxView.LARGE_DOCUMENT_THRESHOLD;
+    }
+
+    private void flushDeferredUpdate() {
+        if (deferredUpdate) {
+            deferredUpdate = false;
+            documentUpdated();
+        }
+    }
+
     @Override
     public void documentUpdated() {
         if (!updating) {
+            if (shouldDeferUpdate()) {
+                deferredUpdate = true;
+                return;
+            }
+            deferredUpdate = false;
             updating = true;
 
             final DocumentContent rawDocumentContent = getDocument().getDocumentContent(EditorDocument.Format.RAW);
@@ -791,6 +882,7 @@ public class XmlSourceEditorView<T extends ModelItem> extends AbstractXmlEditorV
                 int caretPosition = editArea.getCaretPosition();
                 editArea.setEnabled(true);
                 final String contentAsString = getDocument().getDocumentContent(EditorDocument.Format.XML).getContentAsString();
+                updateFoldingForContentSize(contentAsString.length());
                 editArea.setText(contentAsString);
                 editArea.setCaretPosition(caretPosition < contentAsString.length() ? caretPosition : 0);
             }
