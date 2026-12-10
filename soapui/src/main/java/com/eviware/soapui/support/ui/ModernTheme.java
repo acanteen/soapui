@@ -15,9 +15,13 @@
 
 package com.eviware.soapui.support.ui;
 
-import com.formdev.flatlaf.FlatDarculaLaf;
-import com.formdev.flatlaf.FlatIntelliJLaf;
+import com.eviware.soapui.support.UISupport;
+import com.formdev.flatlaf.FlatDarkLaf;
 import com.formdev.flatlaf.FlatLaf;
+import com.formdev.flatlaf.FlatLightLaf;
+import com.formdev.flatlaf.fonts.jetbrains_mono.FlatJetBrainsMonoFont;
+import com.formdev.flatlaf.themes.FlatMacDarkLaf;
+import com.formdev.flatlaf.themes.FlatMacLightLaf;
 import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
 import org.fife.ui.rsyntaxtextarea.SyntaxScheme;
 import org.fife.ui.rsyntaxtextarea.TokenTypes;
@@ -25,16 +29,13 @@ import org.fife.ui.rtextarea.Gutter;
 import org.fife.ui.rtextarea.RTextScrollPane;
 
 import javax.swing.BorderFactory;
+import javax.swing.JFrame;
 import javax.swing.UIManager;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Font;
-import java.awt.GraphicsEnvironment;
 import java.awt.Insets;
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.Set;
 import java.util.prefs.Preferences;
 
 /**
@@ -62,6 +63,15 @@ public final class ModernTheme {
     public static final Color ACCENT_BLUE = new Color(53, 116, 240);
     public static final Color ACCENT_BLUE_HOVER = new Color(70, 130, 245);
 
+    /**
+     * Font family used for code and payload editors. JetBrains Mono ships with SoapUI (flatlaf-fonts-jetbrains-mono),
+     * so editors look the same on macOS, Windows and Linux.
+     */
+    public static final String CODE_FONT_FAMILY = FlatJetBrainsMonoFont.FAMILY;
+    public static final int DEFAULT_CODE_FONT_SIZE = 13;
+
+    private static volatile boolean codeFontInstalled;
+
     private static ThemeMode currentMode = loadSavedTheme();
 
     private ModernTheme() {
@@ -88,6 +98,64 @@ public final class ModernTheme {
         applyTheme(currentMode, false);
     }
 
+    /**
+     * Sets the macOS system properties that must be in place before the first window is created. Call it at the very
+     * start of main(). Does nothing on other platforms.
+     */
+    public static void initPlatformProperties() {
+        if (!UISupport.isMac()) {
+            return;
+        }
+        System.setProperty("apple.laf.useScreenMenuBar", "true");
+        System.setProperty("apple.awt.application.name", "SoapUI");
+        System.setProperty("com.apple.mrj.application.apple.menu.about.name", "SoapUI");
+    }
+
+    /**
+     * Gives the main window a modern frame. On macOS the title bar takes the theme's background colour, so a dark
+     * theme no longer sits under a light system title bar; the title text is hidden because macOS would draw it in
+     * the system appearance colour. On Windows 10/11 FlatLaf already draws its own title bar with the menu bar
+     * embedded in it.
+     */
+    public static void decorateMainWindow(JFrame frame) {
+        if (frame == null || !UISupport.isMac()) {
+            return;
+        }
+        frame.getRootPane().putClientProperty("apple.awt.transparentTitleBar", true);
+        frame.getRootPane().putClientProperty("apple.awt.windowTitleVisible", false);
+    }
+
+    /**
+     * Registers the bundled JetBrains Mono font with the JVM, once.
+     */
+    public static void ensureCodeFontInstalled() {
+        if (codeFontInstalled) {
+            return;
+        }
+        synchronized (ModernTheme.class) {
+            if (!codeFontInstalled) {
+                try {
+                    FlatJetBrainsMonoFont.install();
+                } catch (Throwable e) {
+                    // headless or font registration not possible; editors fall back to Monospaced
+                }
+                codeFontInstalled = true;
+            }
+        }
+    }
+
+    /**
+     * Default font for code and payload editors, used when the user has not picked an editor font in Preferences.
+     */
+    public static Font getDefaultCodeFont(int size) {
+        ensureCodeFontInstalled();
+        Font font = new Font(CODE_FONT_FAMILY, Font.PLAIN, size);
+        if (!CODE_FONT_FAMILY.equals(font.getFamily())) {
+            return new Font(Font.MONOSPACED, Font.PLAIN, size);
+        }
+        return font;
+    }
+
     public static void applyTheme(ThemeMode mode) {
         applyTheme(mode, true);
     }
@@ -96,10 +164,17 @@ public final class ModernTheme {
         currentMode = mode;
         PREFS.put(PREF_THEME_KEY, mode.name());
 
-        if (mode == ThemeMode.DARK) {
-            FlatDarculaLaf.setup();
+        ensureCodeFontInstalled();
+        if (UISupport.isMac()) {
+            if (mode == ThemeMode.DARK) {
+                FlatMacDarkLaf.setup();
+            } else {
+                FlatMacLightLaf.setup();
+            }
+        } else if (mode == ThemeMode.DARK) {
+            FlatDarkLaf.setup();
         } else {
-            FlatIntelliJLaf.setup();
+            FlatLightLaf.setup();
         }
 
         applySharedDesignTokens();
@@ -148,16 +223,14 @@ public final class ModernTheme {
 
         UIManager.put("SplitPane.dividerSize", 5);
         UIManager.put("TitlePane.unifiedBackground", true);
+        UIManager.put("TitlePane.menuBarEmbedded", true);
         UIManager.put("Table.showHorizontalLines", true);
         UIManager.put("Table.showVerticalLines", false);
         UIManager.put("Table.rowHeight", 26);
         UIManager.put("Tree.rowHeight", 24);
         UIManager.put("Tree.showDefaultIcons", true);
-
-        Font uiFont = pickUiFont();
-        if (uiFont != null) {
-            UIManager.put("defaultFont", uiFont);
-        }
+        // No "defaultFont" override: FlatLaf already uses the platform font (the macOS system font, Segoe UI on
+        // Windows, the desktop font on Linux). Picking a font family here used to land on the generic SansSerif.
     }
 
     public static Color getCanvasBackground() {
@@ -196,7 +269,7 @@ public final class ModernTheme {
         if (editor == null) {
             return;
         }
-        editor.setFont(pickCodeFont());
+        editor.setFont(UISupport.getEditorFont());
         editor.setCodeFoldingEnabled(true);
         editor.setAntiAliasingEnabled(true);
         editor.setBorder(BorderFactory.createEmptyBorder(4, 6, 4, 6));
@@ -259,27 +332,5 @@ public final class ModernTheme {
                 gutter.setFoldBackground(new Color(247, 248, 250));
             }
         }
-    }
-
-    private static Font pickUiFont() {
-        Set<String> available = new HashSet<>(Arrays.asList(
-                GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames()));
-        for (String candidate : new String[]{"Segoe UI", "Inter", "SF Pro Text", "SansSerif"}) {
-            if (available.contains(candidate)) {
-                return new Font(candidate, Font.PLAIN, 13);
-            }
-        }
-        return null;
-    }
-
-    private static Font pickCodeFont() {
-        Set<String> available = new HashSet<>(Arrays.asList(
-                GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames()));
-        for (String candidate : new String[]{"JetBrains Mono", "Cascadia Code", "Consolas", "Monospaced"}) {
-            if (available.contains(candidate)) {
-                return new Font(candidate, Font.PLAIN, 13);
-            }
-        }
-        return new Font(Font.MONOSPACED, Font.PLAIN, 13);
     }
 }

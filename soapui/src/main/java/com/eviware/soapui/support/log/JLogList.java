@@ -78,6 +78,7 @@ public class JLogList extends JPanel {
     private InternalLogAppender internalLogAppender = new InternalLogAppender();
     private boolean tailing = true;
     private BlockingQueue<Object> linesToAdd = new LinkedBlockingQueue<>();
+    private volatile Runnable lineListener;
     private JCheckBoxMenuItem enableMenuItem;
     private final String title;
 
@@ -139,9 +140,21 @@ public class JLogList extends JPanel {
         this.maxRows = maxRows;
     }
 
+    /**
+     * Sets a callback run once for every log entry added, on the thread that logged it.
+     */
+    public void setLineListener(Runnable lineListener) {
+        this.lineListener = lineListener;
+    }
+
     public void addLine(Object line) {
         if (!isEnabled()) {
             return;
+        }
+
+        Runnable listener = lineListener;
+        if (listener != null) {
+            listener.run();
         }
 
         if (line instanceof LogEvent) {

@@ -33,6 +33,7 @@ import com.eviware.soapui.support.components.SwingConfigurationDialogImpl;
 import com.eviware.soapui.support.swing.GradientPanel;
 import com.eviware.soapui.support.swing.SoapUISplitPaneUI;
 import com.eviware.soapui.support.swing.SwingUtils;
+import com.eviware.soapui.support.ui.ModernTheme;
 import com.eviware.soapui.ui.desktop.DesktopPanel;
 import com.eviware.soapui.ui.desktop.SoapUIDesktop;
 import com.eviware.x.dialogs.XDialogs;
@@ -911,17 +912,29 @@ public class UISupport {
     }
 
     public static Font getEditorFont(Settings settings) {
+        // the bundled editor font must be registered before Font.decode can resolve it by name
+        ModernTheme.ensureCodeFontInstalled();
         String editorFont = settings.getString(UISettings.EDITOR_FONT, null);
-        if (StringUtils.hasContent(editorFont)) {
+        if (StringUtils.hasContent(editorFont) && !isLegacyDefaultEditorFont(editorFont)) {
             return Font.decode(editorFont);
         }
 
         Integer fontSize = (Integer) UIManager.get("customFontSize");
         if (fontSize == null) {
-            fontSize = DEFAULT_EDITOR_FONT_SIZE;
+            fontSize = ModernTheme.DEFAULT_CODE_FONT_SIZE;
         }
 
-        return Font.decode(DEFAULT_EDITOR_FONT + " " + fontSize);
+        return ModernTheme.getDefaultCodeFont(fontSize);
+    }
+
+    /**
+     * Older versions stored their own default ("Courier 11") whenever Preferences were saved. Treat that value as
+     * "no font chosen", so those users also get the new default editor font.
+     */
+    static boolean isLegacyDefaultEditorFont(String editorFont) {
+        String normalized = editorFont.trim().replaceAll("\\s+", " ");
+        return normalized.equalsIgnoreCase("Courier " + DEFAULT_EDITOR_FONT_SIZE)
+                || normalized.equalsIgnoreCase(DEFAULT_EDITOR_FONT + " " + DEFAULT_EDITOR_FONT_SIZE);
     }
 
     public static <T> T findParentWithClass(Component startComponent, Class<T> expectedClass) {

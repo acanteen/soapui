@@ -89,7 +89,10 @@ import com.eviware.soapui.support.components.JComponentInspector;
 import com.eviware.soapui.support.components.JInspectorPanel;
 import com.eviware.soapui.support.components.JInspectorPanelFactory;
 import com.eviware.soapui.support.components.JPropertiesTable;
+import com.eviware.soapui.support.components.Inspector;
 import com.eviware.soapui.support.components.JXToolBar;
+import com.eviware.soapui.support.components.MemoryIndicator;
+import com.eviware.soapui.support.log.LogBadge;
 import com.eviware.soapui.support.dnd.DropType;
 import com.eviware.soapui.support.dnd.NavigatorDragAndDropable;
 import com.eviware.soapui.support.dnd.SoapUIDragAndDropHandler;
@@ -143,7 +146,6 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JMenu;
 import com.eviware.soapui.support.ui.ModernTheme;
-import com.formdev.flatlaf.FlatClientProperties;
 import javax.swing.ButtonGroup;
 import javax.swing.JMenuBar;
 import javax.swing.JRadioButtonMenuItem;
@@ -152,7 +154,6 @@ import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
 import javax.swing.JSeparator;
 import javax.swing.JTabbedPane;
-import javax.swing.JTextField;
 import javax.swing.JToggleButton;
 import javax.swing.JTree;
 import javax.swing.SwingConstants;
@@ -175,7 +176,6 @@ import java.awt.dnd.DnDConstants;
 import java.awt.dnd.DragSource;
 import java.awt.event.ActionEvent;
 import java.awt.event.InputEvent;
-import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
@@ -282,6 +282,8 @@ public class SoapUI {
     private static StringToStringMap projectOptions = new StringToStringMap();
     private static URLDesktopPanel starterPageDesktopPanel;
     private static JXToolBar mainToolbar;
+    private static final String ERROR_LOG_TITLE = "error log";
+    private static final String MEMORY_LOG_TITLE = "memory log";
     private static String[] mainArgs;
     private static GCTimerTask gcTimerTask;
 
@@ -290,7 +292,6 @@ public class SoapUI {
 
     private static final ThreadPoolExecutor threadPool = (ThreadPoolExecutor) Executors.newFixedThreadPool(
             getMaxThreadpoolSize(), new SoapUIThreadCreator());
-    private JTextField searchField;
     private static JToggleButton applyProxyButton;
     private static Logger groovyLogger;
     private static CmdLineRunner soapUIRunner;
@@ -417,20 +418,9 @@ public class SoapUI {
         createToolbarSeparator();
 
         mainToolbar.addGlue();
-        searchField = new JTextField(18);
-        searchField.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Search forum...");
-        searchField.setMaximumSize(new Dimension(220, 28));
-        searchField.addKeyListener(new KeyAdapter() {
-            @Override
-            public void keyTyped(KeyEvent e) {
-                if (e.getKeyChar() == '\n') {
-                    doCommunitySearch(searchField.getText());
-                }
-            }
-        });
-
-        mainToolbar.addFixed(searchField);
-        mainToolbar.add(new ToolbarForumSearchAction());
+        MemoryIndicator memoryIndicator = new MemoryIndicator();
+        memoryIndicator.setClickAction(SoapUI::showMemoryLog);
+        mainToolbar.addFixed(memoryIndicator);
         mainToolbar.add(new ShowOnlineHelpAction(HelpUrls.USERGUIDE_HELP_URL));
         mainToolbar.setBorder(BorderFactory.createEmptyBorder(4, 8, 4, 8));
         return mainToolbar;
@@ -726,8 +716,9 @@ public class SoapUI {
 
         MonitorPanel monitorPanel = new MonitorPanel(new RuntimeMemoryMonitorSource());
         monitorPanel.start();
-        inspectorLog4JMonitor.addInspector(new JComponentInspector<JComponent>(monitorPanel, "memory log",
+        inspectorLog4JMonitor.addInspector(new JComponentInspector<JComponent>(monitorPanel, MEMORY_LOG_TITLE,
                 "Shows runtime memory consumption", true));
+        LogBadge.install(inspectorLog4JMonitor, ERROR_LOG_TITLE);
 
         return monitor;
     }
@@ -737,7 +728,7 @@ public class SoapUI {
         logMonitor.addLogArea(defaultName, "com.eviware.soapui", hasDefault).setLevel(Level.DEBUG);
         logMonitor.addLogArea("http log", "org.apache.http.wire", false).setLevel(Level.DEBUG);
         logMonitor.addLogArea("jetty log", "jetty", false).setLevel(Level.INFO);
-        logMonitor.addLogArea("error log", "soapui.errorlog", false).setLevel(Level.DEBUG);
+        logMonitor.addLogArea(ERROR_LOG_TITLE, "soapui.errorlog", false).setLevel(Level.DEBUG);
         logMonitor.addLogArea("wsrm log", "wsrm", false).setLevel(Level.INFO);
 
         for (Object message : logCache) {
@@ -878,6 +869,7 @@ public class SoapUI {
     }
 
     public static void main(String[] args) throws Exception {
+        ModernTheme.initPlatformProperties();
         WebstartUtilCore.init();
         ModernTheme.init();
         mainArgs = args;
@@ -893,10 +885,10 @@ public class SoapUI {
 
     public static SoapUI startSoapUI(String[] args, String title, SwingSoapUICore core)
             throws Exception {
-        System.setProperty("apple.laf.useScreenMenuBar", "true");
-        System.setProperty("com.apple.mrj.application.apple.menu.about.name", "SoapUI");
+        ModernTheme.initPlatformProperties();
 
         frame = new JFrame(title);
+        ModernTheme.decorateMainWindow(frame);
 
         frame.setIconImages(getFrameIcons());
 
@@ -1331,14 +1323,13 @@ public class SoapUI {
         }
     }
 
-    private class ToolbarForumSearchAction extends AbstractAction {
-        public ToolbarForumSearchAction() {
-            putValue(Action.SHORT_DESCRIPTION, "Searches the Smartbear Community Forum");
-            putValue(Action.SMALL_ICON, UISupport.createImageIcon("/find.png"));
-        }
-
-        public void actionPerformed(ActionEvent e) {
-            doCommunitySearch(searchField.getText());
+    private static void showMemoryLog() {
+        if (logMonitor instanceof InspectorLog4JMonitor) {
+            InspectorLog4JMonitor monitor = (InspectorLog4JMonitor) logMonitor;
+            Inspector memoryLog = monitor.getInspectorByTitle(MEMORY_LOG_TITLE);
+            if (memoryLog != null) {
+                monitor.activate(memoryLog);
+            }
         }
     }
 

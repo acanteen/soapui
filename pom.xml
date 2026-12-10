@@ -97,6 +97,7 @@
         <jgoodies-binding.version>2.0.1</jgoodies-binding.version>
         <rsyntaxtextarea.version>2.5.0</rsyntaxtextarea.version>
         <flatlaf.version>3.5.4</flatlaf.version>
+        <flatlaf-fonts-jetbrains-mono.version>2.304</flatlaf-fonts-jetbrains-mono.version>
         <jetty.version>6.1.26</jetty.version>
         <jetty-servlet-api.version>2.5-20081211</jetty-servlet-api.version>
         <wss4j.version>1.6.17</wss4j.version>
