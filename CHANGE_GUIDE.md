@@ -160,6 +160,22 @@ Measured with a generated REST project: 8 requests of 1–30 MB of JSON sent to 
 | Test case "Mixed load" (16 steps) | 6.5 s | 1.6 s |
 | Find in the 30 MB request | under 25 ms per keystroke | unchanged |
 
+### 10. One toolbar for every code editor
+Every code editor now has the same toolbar: the XML and JSON views of requests and responses, the REST/HTTP request body, and the SOAP and mock editors. The toolbar is [`CodeEditorToolbar`](soapui/src/main/java/com/eviware/soapui/support/components/CodeEditorToolbar.java).
+
+| Control | Editable editors (request bodies, SOAP requests) | Read-only editors (responses) |
+|---|---|---|
+| **Beautify** (⇧⌘F / Alt+F) | Pretty-prints the JSON or XML | Pretty-prints what is shown; the stored response is unchanged |
+| **Auto-Format** | Pretty-prints pasted JSON/XML (REST bodies: JSON also on load) | Shows unformatted responses pretty-printed (JSON: on = old *Pretty*, off = old *Raw*) |
+| **Collapse All / Expand All** | Folds all blocks; turns folding on for large documents | same |
+| **Wrap** | Wraps long lines; off and disabled at 500,000+ characters | same |
+| **Copy** | Copies the whole content | same |
+
+- Wrap is disabled for large documents because it froze the 30 MB body: about 5 s to turn on, then up to 11 s per scroll.
+- **Auto-Format now reacts only to pastes.** Before, any insert of more than one character counted, so pressing Enter (auto-indent) in a valid JSON body reformatted it and moved the cursor to the top. `LargeDocumentSyntaxTextArea` now reports pastes and drops through `addPasteListener`.
+- Read-only XML views no longer write their displayed text back into the document. Formatting a response with ⇧⌘F used to overwrite the stored XML.
+- Tests: `CodeEditorToolbarTest`, `XmlSourceEditorViewToolbarTest`.
+
 ## Build, Run & Verification
 
 ### Maven Commands (Windows)

@@ -16,6 +16,7 @@
 
 package com.eviware.soapui.support.editor.views.xml.source;
 
+import com.eviware.soapui.support.components.CodeEditorToolbar;
 import com.eviware.soapui.support.components.IncrementalFindBar;
 import com.eviware.soapui.SoapUI;
 import com.eviware.soapui.impl.wsdl.submit.transports.http.DocumentContent;
@@ -113,6 +114,9 @@ public class XmlSourceEditorView<T extends ModelItem> extends AbstractXmlEditorV
     // documents (syntax highlighting stays on); the user can turn it back on from the bar above the editor.
     private boolean foldingRequestedForLargeDocument;
     private JPanel largeDocumentBar;
+    private CodeEditorToolbar editorToolbar;
+    // Auto-Format: pretty-print pasted XML (editable views) or responses that arrive unformatted (read-only views)
+    private boolean autoFormat = true;
     private JLabel largeDocumentLabel;
     public boolean isLocating;
     private JPopupMenu inputPopup;
@@ -195,7 +199,9 @@ public class XmlSourceEditorView<T extends ModelItem> extends AbstractXmlEditorV
         editArea.getDocument().addDocumentListener(new DocumentListenerAdapter() {
 
             public void update(Document document) {
-                if (!updating && getDocument() != null) {
+                // read-only views only change their text to display it differently (Beautify, Auto-Format);
+                // that must not write back into the response
+                if (!updating && !readOnly && getDocument() != null) {
                     updating = true;
                     getDocument().setDocumentContent(getDocument().getDocumentContent(EditorDocument.Format.XML).withContent(editArea.getText()));
                     updating = false;
@@ -238,8 +244,21 @@ public class XmlSourceEditorView<T extends ModelItem> extends AbstractXmlEditorV
         editorScrollPane.setFoldIndicatorEnabled(true);
         p.add(editorScrollPane, BorderLayout.CENTER);
 
+        editorToolbar = new CodeEditorToolbar(editArea, this::beautify, autoFormat, selected -> autoFormat = selected,
+                readOnly ? "Pretty-print XML responses that arrive unformatted" : "Pretty-print XML when it is pasted");
+        editorToolbar.setBeforeFolding(() -> {
+            foldingRequestedForLargeDocument = true;
+            largeDocumentBar.setVisible(false);
+        });
+        if (!readOnly) {
+            ((LargeDocumentSyntaxTextArea) editArea).addPasteListener(this::autoFormatAfterPaste);
+        }
+
         JPanel editorPanel = new JPanel(new BorderLayout());
-        editorPanel.add(buildLargeDocumentBar(), BorderLayout.NORTH);
+        JPanel bars = new JPanel(new BorderLayout());
+        bars.add(editorToolbar.getComponent(), BorderLayout.NORTH);
+        bars.add(buildLargeDocumentBar(), BorderLayout.SOUTH);
+        editorPanel.add(bars, BorderLayout.NORTH);
         editorPanel.add(editorScrollPane, BorderLayout.CENTER);
         splitter.setTopComponent(editorPanel);
         splitter.setBottomComponent(errorScrollPane);
@@ -249,6 +268,50 @@ public class XmlSourceEditorView<T extends ModelItem> extends AbstractXmlEditorV
         previewCorner = UISupport.addPreviewCorner(getEditorScrollPane(), true);
         if (!readOnly) {
             PropertyExpansionPopupListener.enable(editArea, modelItem);
+        }
+    }
+
+    public CodeEditorToolbar getEditorToolbar() {
+        return editorToolbar;
+    }
+
+    /**
+     * Pretty-prints the XML. In read-only views this only changes what is displayed.
+     */
+    private void beautify() {
+        String text = editArea.getText();
+        String formatted = prettyPrintOrNull(text);
+        if (formatted != null) {
+            int length = formatted.length();
+            updateFoldingForContentSize(length);
+            editArea.setText(formatted);
+            editArea.setCaretPosition(0);
+            if (readOnly) {
+                editArea.discardAllEdits();
+            }
+        }
+    }
+
+    private void autoFormatAfterPaste() {
+        String text = editArea.getText();
+        if (autoFormat && text != null
+                && (text.length() < LargeDocumentSyntaxView.LARGE_DOCUMENT_THRESHOLD || !CodeEditorToolbar.isAlreadyFormatted(text))) {
+            beautify();
+        }
+    }
+
+    /**
+     * Pretty-printed XML, or null if the text is not XML, cannot be parsed, or is already formatted that way.
+     */
+    private static String prettyPrintOrNull(String text) {
+        if (text == null || text.trim().isEmpty() || !XmlUtils.seemsToBeXml(text)) {
+            return null;
+        }
+        try {
+            String formatted = XmlUtils.prettyPrintXml(text);
+            return formatted == null || formatted.equals(text) ? null : formatted;
+        } catch (Exception e) {
+            return null;
         }
     }
 
@@ -569,6 +632,10 @@ public class XmlSourceEditorView<T extends ModelItem> extends AbstractXmlEditorV
             return;
         }
         boolean large = length >= LargeDocumentSyntaxView.LARGE_DOCUMENT_THRESHOLD;
+        if (large && editArea.getLineWrap()) {
+            // wrapping lays out every line: seconds per scroll on multi-megabyte content
+            editArea.setLineWrap(false);
+        }
         boolean folding = !large || foldingRequestedForLargeDocument;
         if (editArea.isCodeFoldingEnabled() != folding) {
             editArea.setCodeFoldingEnabled(folding);
@@ -616,7 +683,15 @@ public class XmlSourceEditorView<T extends ModelItem> extends AbstractXmlEditorV
             } else {
                 int caretPosition = editArea.getCaretPosition();
                 editArea.setEnabled(true);
-                final String contentAsString = getDocument().getDocumentContent(EditorDocument.Format.XML).getContentAsString();
+                String contentAsString = getDocument().getDocumentContent(EditorDocument.Format.XML).getContentAsString();
+                if (readOnly && autoFormat && contentAsString.length() < LargeDocumentSyntaxView.LARGE_DOCUMENT_THRESHOLD
+                        && !CodeEditorToolbar.isAlreadyFormatted(contentAsString)) {
+                    // responses are normally pretty-printed already (request setting); this covers the rest
+                    String formatted = prettyPrintOrNull(contentAsString);
+                    if (formatted != null) {
+                        contentAsString = formatted;
+                    }
+                }
                 updateFoldingForContentSize(contentAsString.length());
                 editArea.setText(contentAsString);
                 editArea.setCaretPosition(caretPosition < contentAsString.length() ? caretPosition : 0);

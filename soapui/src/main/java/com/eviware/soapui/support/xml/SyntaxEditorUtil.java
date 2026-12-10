@@ -59,12 +59,17 @@ public class SyntaxEditorUtil {
      * Call before putting text of the given length into an editor. For documents of
      * {@link LargeDocumentSyntaxView#LARGE_DOCUMENT_THRESHOLD} characters or more, code folding (which re-parses the
      * whole document after every change) and bracket matching (which can scan the whole document when the caret is
-     * next to the opening brace) are turned off, so the UI stays responsive. Syntax highlighting stays on.
+     * next to the opening brace) are turned off, and so is line wrapping, so the UI stays responsive. Syntax
+     * highlighting stays on.
      */
     public static void applyLargeDocumentSettings(RSyntaxTextArea editor, int length) {
         boolean large = length >= LargeDocumentSyntaxView.LARGE_DOCUMENT_THRESHOLD;
         editor.setBracketMatchingEnabled(!large);
         editor.setCodeFoldingEnabled(!large);
+        if (large && editor.getLineWrap()) {
+            // wrapping lays out every line: seconds per scroll on multi-megabyte content
+            editor.setLineWrap(false);
+        }
     }
 
     public static void setAllFoldsCollapsed(RSyntaxTextArea editor, boolean collapsed) {

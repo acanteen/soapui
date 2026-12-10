@@ -33,11 +33,13 @@ import com.eviware.soapui.support.ui.ModernTheme;
 import com.eviware.soapui.support.components.JXToolBar;
 import com.eviware.soapui.support.editor.views.AbstractXmlEditorView;
 import com.eviware.soapui.support.propertyexpansion.PropertyExpansionPopupListener;
+import com.eviware.soapui.support.components.CodeEditorToolbar;
 import com.eviware.soapui.support.components.IncrementalFindBar;
 import com.eviware.soapui.support.xml.SyntaxEditorUtil;
 import com.eviware.soapui.support.xml.XmlUtils;
 import com.fasterxml.jackson.databind.JsonNode;
 import net.sf.json.JSON;
+import org.fife.ui.rsyntaxtextarea.LargeDocumentSyntaxTextArea;
 import org.fife.ui.rsyntaxtextarea.LargeDocumentSyntaxView;
 import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
 import org.fife.ui.rtextarea.RTextScrollPane;
@@ -71,6 +73,7 @@ public class HttpRequestContentView extends AbstractXmlEditorView<HttpRequestDoc
     private RTextScrollPane editorScrollPane;
     private boolean updatingRequest;
     private boolean autoFormatJson = true;
+    private CodeEditorToolbar editorToolbar;
     private JComponent panel;
     private JComboBox mediaTypeCombo;
     private JTabbedPane contentTabs;
@@ -96,8 +99,13 @@ public class HttpRequestContentView extends AbstractXmlEditorView<HttpRequestDoc
     protected void buildComponent() {
         bodyPanel = new JPanel(new BorderLayout());
 
-        bodyPanel.add(buildToolbar(), BorderLayout.NORTH);
-        bodyPanel.add(buildContent(), BorderLayout.CENTER);
+        // the editor exists before the toolbars, which act on it
+        Component content = buildContent();
+        JPanel toolbars = new JPanel(new BorderLayout());
+        toolbars.add(buildToolbar(), BorderLayout.NORTH);
+        toolbars.add(buildEditorToolbar(), BorderLayout.SOUTH);
+        bodyPanel.add(toolbars, BorderLayout.NORTH);
+        bodyPanel.add(content, BorderLayout.CENTER);
 
         paramsTable = buildParamsTable();
 
@@ -160,6 +168,9 @@ public class HttpRequestContentView extends AbstractXmlEditorView<HttpRequestDoc
         String initialContent = formatIfAutoFormatJson(httpRequest.getRequestContent());
         SyntaxEditorUtil.applyLargeDocumentSettings(contentEditor, initialContent == null ? 0 : initialContent.length());
         contentEditor.setText(initialContent);
+        if (contentEditor instanceof LargeDocumentSyntaxTextArea) {
+            ((LargeDocumentSyntaxTextArea) contentEditor).addPasteListener(this::autoFormatAfterPaste);
+        }
 
         contentEditor.getDocument().addDocumentListener(new DocumentListenerAdapter() {
 
@@ -207,6 +218,66 @@ public class HttpRequestContentView extends AbstractXmlEditorView<HttpRequestDoc
         this.autoFormatJson = autoFormatJson;
     }
 
+    /**
+     * The toolbar shared by all code editors: Beautify, Auto-Format, Collapse All, Expand All, Wrap, Copy.
+     */
+    protected Component buildEditorToolbar() {
+        editorToolbar = new CodeEditorToolbar(contentEditor, this::beautifyBody, isAutoFormatJson(),
+                this::setAutoFormatJson, "Pretty-print JSON and XML when pasted, and JSON bodies when loaded");
+        return editorToolbar.getComponent();
+    }
+
+    public CodeEditorToolbar getEditorToolbar() {
+        return editorToolbar;
+    }
+
+    /**
+     * Pretty-prints the body if it is JSON (for a JSON media type) or XML.
+     */
+    protected void beautifyBody() {
+        replaceWithFormatted(contentEditor.getText());
+    }
+
+    /**
+     * With Auto-Format on, pasted (or dropped) JSON or XML is pretty-printed. Only pastes count: typing, including
+     * Enter with its auto-indent, never reformats the body.
+     */
+    private void autoFormatAfterPaste() {
+        if (!autoFormatJson) {
+            return;
+        }
+        String text = contentEditor.getText();
+        if (text != null && text.length() >= LargeDocumentSyntaxView.LARGE_DOCUMENT_THRESHOLD && isAlreadyFormatted(text)) {
+            return;
+        }
+        replaceWithFormatted(text);
+    }
+
+    private void replaceWithFormatted(String text) {
+        if (text == null || text.trim().isEmpty()) {
+            return;
+        }
+        String mediaType = httpRequest.getMediaType();
+        JsonNode json = mediaType != null && seemsToBeJsonContentType(mediaType) ? JsonUtil.parseJsonDocument(text) : null;
+        String formatted = null;
+        if (json != null) {
+            formatted = JsonUtil.format(json);
+        } else if (XmlUtils.seemsToBeXml(text)) {
+            try {
+                formatted = XmlUtils.prettyPrintXml(text);
+            } catch (Exception ignored) {
+                // not well-formed: leave it as it is
+            }
+        }
+        if (formatted != null && !formatted.equals(text)) {
+            contentEditor.setText(formatted);
+            contentEditor.setCaretPosition(0);
+            if (contentEditor.isCodeFoldingEnabled()) {
+                contentEditor.getFoldManager().reparse();
+            }
+        }
+    }
+
     protected String formatIfAutoFormatJson(String content) {
         if (!autoFormatJson || content == null || content.trim().isEmpty()) {
             return content;
@@ -229,13 +300,7 @@ public class HttpRequestContentView extends AbstractXmlEditorView<HttpRequestDoc
      * True if the content has a line break near its start, i.e. it is not minified onto one line.
      */
     static boolean isAlreadyFormatted(String content) {
-        int limit = Math.min(content.length(), 4096);
-        for (int i = 0; i < limit; i++) {
-            if (content.charAt(i) == '\n') {
-                return true;
-            }
-        }
-        return false;
+        return CodeEditorToolbar.isAlreadyFormatted(content);
     }
 
     protected void buildPopup(JPopupMenu inputPopup, RSyntaxTextArea editArea) {

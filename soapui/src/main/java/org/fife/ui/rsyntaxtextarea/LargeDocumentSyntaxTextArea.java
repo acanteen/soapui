@@ -16,9 +16,13 @@
 
 package org.fife.ui.rsyntaxtextarea;
 
+import org.fife.ui.rtextarea.RTATextTransferHandler;
 import org.fife.ui.rtextarea.RTextAreaUI;
 
 import javax.swing.JComponent;
+import java.awt.datatransfer.Transferable;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import javax.swing.text.Element;
 import javax.swing.text.View;
 
@@ -26,8 +30,15 @@ import javax.swing.text.View;
  * An {@link RSyntaxTextArea} that stays responsive with multi-megabyte documents while keeping syntax highlighting.
  * See {@link LargeDocumentSyntaxView}. The view is installed through {@link #createRTextAreaUI()} so that it survives
  * look-and-feel changes such as switching between the Dark and Light themes.
+ * <p>
+ * Also tells listeners when text was pasted or dropped in ({@link #addPasteListener(Runnable)}), as opposed to typed,
+ * so editors can format pasted content without reacting to auto-indent or other multi-character edits.
  */
 public class LargeDocumentSyntaxTextArea extends RSyntaxTextArea {
+
+    private static final PasteNotifyingTransferHandler TRANSFER_HANDLER = new PasteNotifyingTransferHandler();
+
+    private final List<Runnable> pasteListeners = new CopyOnWriteArrayList<Runnable>();
 
     public LargeDocumentSyntaxTextArea() {
         super();
@@ -35,6 +46,23 @@ public class LargeDocumentSyntaxTextArea extends RSyntaxTextArea {
 
     public LargeDocumentSyntaxTextArea(int rows, int cols) {
         super(rows, cols);
+    }
+
+    /**
+     * Called on the EDT after text was pasted or dropped into this editor.
+     */
+    public void addPasteListener(Runnable listener) {
+        pasteListeners.add(listener);
+    }
+
+    public void removePasteListener(Runnable listener) {
+        pasteListeners.remove(listener);
+    }
+
+    private void firePasted() {
+        for (Runnable listener : pasteListeners) {
+            listener.run();
+        }
     }
 
     @Override
@@ -48,6 +76,13 @@ public class LargeDocumentSyntaxTextArea extends RSyntaxTextArea {
         }
 
         @Override
+        protected void installDefaults() {
+            super.installDefaults();
+            // RTextAreaUI installs its shared handler here, on every UI install
+            getComponent().setTransferHandler(TRANSFER_HANDLER);
+        }
+
+        @Override
         public View create(Element elem) {
             View view = super.create(elem);
             // Line-wrapped editors use WrappedSyntaxView, which this optimization does not cover
@@ -55,6 +90,20 @@ public class LargeDocumentSyntaxTextArea extends RSyntaxTextArea {
                 return new LargeDocumentSyntaxView(elem);
             }
             return view;
+        }
+    }
+
+    /**
+     * Keyboard paste, the Paste menu item and drops all end up in importData.
+     */
+    private static class PasteNotifyingTransferHandler extends RTATextTransferHandler {
+        @Override
+        public boolean importData(JComponent comp, Transferable t) {
+            boolean imported = super.importData(comp, t);
+            if (imported && comp instanceof LargeDocumentSyntaxTextArea) {
+                ((LargeDocumentSyntaxTextArea) comp).firePasted();
+            }
+            return imported;
         }
     }
 }
