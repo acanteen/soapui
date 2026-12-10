@@ -16,6 +16,8 @@
 
 package com.eviware.soapui.support.log;
 
+import com.eviware.soapui.support.ui.ModernTheme;
+
 import com.eviware.soapui.SoapUI;
 import com.eviware.soapui.support.UISupport;
 import com.smartbear.soapui.core.Logging;
@@ -113,10 +115,10 @@ public class JLogList extends JPanel {
         add(scrollPane, BorderLayout.CENTER);
 
         SimpleAttributeSet requestAttributes = new SimpleAttributeSet();
-        StyleConstants.setForeground(requestAttributes, Color.BLUE);
+        StyleConstants.setForeground(requestAttributes, ModernTheme.adaptive(ModernTheme::getInfoColor));
 
         SimpleAttributeSet responseAttributes = new SimpleAttributeSet();
-        StyleConstants.setForeground(responseAttributes, Color.GREEN);
+        StyleConstants.setForeground(responseAttributes, ModernTheme.adaptive(ModernTheme::getSuccessColor));
 
         try {
             maxRows = Long.parseLong(SoapUI.getSettings().getString("JLogList#" + title, "1000"));
@@ -211,10 +213,11 @@ public class JLogList extends JPanel {
         private Map<Level, Color> levelColors = new HashMap<>();
 
         private LogAreaCellRenderer() {
-            levelColors.put(Level.ERROR, new Color(192, 0, 0));
-            levelColors.put(Level.INFO, new Color(0, 92, 0));
-            levelColors.put(Level.WARN, Color.ORANGE.darker().darker());
-            levelColors.put(Level.DEBUG, new Color(0, 0, 128));
+            // adaptive colours: the renderer lives as long as the log, across light/dark switches
+            levelColors.put(Level.ERROR, ModernTheme.adaptive(ModernTheme::getFailureColor));
+            levelColors.put(Level.INFO, ModernTheme.adaptive(new Color(0, 110, 0), new Color(126, 200, 128)));
+            levelColors.put(Level.WARN, ModernTheme.adaptive(ModernTheme::getWarningColor));
+            levelColors.put(Level.DEBUG, ModernTheme.adaptive(ModernTheme::getInfoColor));
         }
 
         public Component getListCellRendererComponent(JList list, Object value, int index, boolean isSelected,

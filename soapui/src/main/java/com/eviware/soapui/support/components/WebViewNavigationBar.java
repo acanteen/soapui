@@ -16,6 +16,8 @@
 
 package com.eviware.soapui.support.components;
 
+import com.eviware.soapui.support.ui.ModernTheme;
+
 import com.eviware.soapui.impl.support.HttpUtils;
 import com.eviware.soapui.support.DocumentListenerAdapter;
 import com.eviware.soapui.support.StringUtils;
@@ -116,7 +118,7 @@ class WebViewNavigationBar {
         urlField.setText(hintText);
         urlField.setFont(urlField.getFont().deriveFont(Font.ITALIC));
         originalFontColor = urlField.getForeground();
-        urlField.setForeground(new Color(170, 170, 170));
+        urlField.setForeground(ModernTheme.adaptive(ModernTheme::getHintColor));
         urlField.getDocument().addDocumentListener(new DocumentListenerAdapter() {
             @Override
             public void update(Document document) {

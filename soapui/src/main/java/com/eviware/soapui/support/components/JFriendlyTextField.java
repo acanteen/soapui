@@ -16,6 +16,8 @@
 
 package com.eviware.soapui.support.components;
 
+import com.eviware.soapui.support.ui.ModernTheme;
+
 import com.eviware.soapui.support.DocumentListenerAdapter;
 
 import javax.swing.JTextField;
@@ -35,7 +37,7 @@ import java.awt.event.MouseMotionAdapter;
 public class JFriendlyTextField extends JTextField {
     private String helpString;
     private Color originalColor;
-    private Color greyColor = new Color(170, 170, 170);
+    private Color greyColor = ModernTheme.adaptive(ModernTheme::getHintColor);
     private Boolean updateInProgress = false;
 
     private boolean isItOnlyHelpStr() {

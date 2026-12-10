@@ -16,6 +16,8 @@
 
 package com.eviware.soapui.impl.wsdl.panels.testcase;
 
+import com.eviware.soapui.support.ui.ModernTheme;
+
 import com.eviware.soapui.SoapUI;
 import com.eviware.soapui.SoapUISystemProperties;
 import com.eviware.soapui.analytics.Analytics;
@@ -44,7 +46,6 @@ import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.event.ActionEvent;
@@ -135,7 +136,7 @@ public class TestOnDemandPanel extends JPanel {
 
         // FIXME Is there a way to make this fill a the rest of the X space?
         serverIPAddressesLabel.setPreferredSize(new Dimension(1000, 10));
-        serverIPAddressesLabel.setForeground(Color.GRAY);
+        serverIPAddressesLabel.setForeground(ModernTheme.adaptive(ModernTheme::getHintColor));
 
         toolbar.addFixed(UISupport.createToolbarButton(sendTestCaseAction));
         toolbar.addRelatedGap();

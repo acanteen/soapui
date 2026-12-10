@@ -30,7 +30,7 @@ import com.eviware.soapui.monitor.support.TestMonitorListenerAdapter;
 import com.eviware.soapui.security.SecurityTestRunner;
 
 import javax.swing.JProgressBar;
-import java.awt.Color;
+import com.eviware.soapui.support.ui.ModernTheme;
 
 /**
  * Class that keeps a JProgressBars state in sync with a TestCase
@@ -107,7 +107,7 @@ public class ProgressBarTestCaseAdapter {
             }
 
             progressBar.getModel().setMaximum(testRunner.getTestCase().getTestStepCount());
-            progressBar.setForeground(Color.GREEN.darker());
+            progressBar.setForeground(ModernTheme.getSuccessColor());
             progressBar.setValue(0);
             progressBar.setString("");
         }
@@ -129,9 +129,9 @@ public class ProgressBarTestCaseAdapter {
             }
 
             if (result.getStatus() == TestStepStatus.FAILED) {
-                progressBar.setForeground(Color.RED);
+                progressBar.setForeground(ModernTheme.getFailureColor());
             } else if (!testCase.getFailTestCaseOnErrors()) {
-                progressBar.setForeground(Color.GREEN.darker());
+                progressBar.setForeground(ModernTheme.getSuccessColor());
             }
 
             progressBar.setValue(runContext.getCurrentStepIndex() + 1);
@@ -139,9 +139,9 @@ public class ProgressBarTestCaseAdapter {
 
         public void afterRun(TestCaseRunner testRunner, TestCaseRunContext runContext) {
             if (testRunner.getStatus() == Status.FAILED) {
-                progressBar.setForeground(Color.RED);
+                progressBar.setForeground(ModernTheme.getFailureColor());
             } else if (testRunner.getStatus() == Status.FINISHED) {
-                progressBar.setForeground(Color.GREEN.darker());
+                progressBar.setForeground(ModernTheme.getSuccessColor());
             }
 
             if (progressBar.isIndeterminate()) {

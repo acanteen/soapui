@@ -16,6 +16,8 @@
 
 package com.eviware.soapui.support.components;
 
+import com.eviware.soapui.support.ui.ModernTheme;
+
 import com.eviware.soapui.impl.support.actions.ShowOnlineHelpAction;
 import com.eviware.soapui.support.UISupport;
 import com.eviware.soapui.support.swing.JTextComponentPopupMenu;
@@ -68,7 +70,7 @@ public class SimpleForm {
     public static final int SHORT_TEXT_FIELD_COLUMNS = 20;
     public static final int MEDIUM_TEXT_FIELD_COLUMNS = 30;
     public static final int LONG_TEXT_FIELD_COLUMNS = 50;
-    public static final Color HINT_TEXT_COLOR = new Color(113, 102, 102);
+    public static final Color HINT_TEXT_COLOR = ModernTheme.adaptive(ModernTheme::getHintColor);
 
     protected static final String DEFAULT_COMPONENT_ALIGNMENT = "left,bottom";
     protected static final int DEFAULT_TEXT_FIELD_COLUMNS = MEDIUM_TEXT_FIELD_COLUMNS;

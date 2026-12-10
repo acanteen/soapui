@@ -16,6 +16,8 @@
 
 package com.eviware.soapui.impl.wsdl.panels.mock;
 
+import com.eviware.soapui.support.ui.ModernTheme;
+
 import com.eviware.soapui.SoapUI;
 import com.eviware.soapui.analytics.Analytics;
 import com.eviware.soapui.analytics.SoapUIActions;
@@ -81,7 +83,6 @@ import javax.swing.ListModel;
 import javax.swing.SwingConstants;
 import javax.swing.text.Document;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.event.ActionEvent;
@@ -347,7 +348,7 @@ public class WsdlMockServiceDesktopPanel<MockServiceType extends MockService>
         // testLogList.setPrototypeCellValue( "Testing 123" );
         // testLogList.setFixedCellWidth( -1 );
         testLogList.addMouseListener(new LogListMouseListener());
-        testLogList.setBorder(BorderFactory.createLineBorder(Color.GRAY));
+        testLogList.setBorder(ModernTheme.createSeparatorBorder(1, 1, 1, 1));
 
         logScrollPane = new JScrollPane(testLogList);
 

@@ -16,6 +16,8 @@
 
 package com.eviware.x.impl.swing;
 
+import com.eviware.soapui.support.ui.ModernTheme;
+
 import com.eviware.x.form.XFormTextField;
 import org.jdesktop.swingx.JXTable;
 
@@ -23,7 +25,6 @@ import javax.swing.BorderFactory;
 import javax.swing.JComponent;
 import javax.swing.JScrollPane;
 import javax.swing.table.TableModel;
-import java.awt.Color;
 import java.awt.Dimension;
 
 public class JTableFormField extends AbstractSwingXFormField<JComponent> implements XFormTextField {
@@ -43,11 +44,11 @@ public class JTableFormField extends AbstractSwingXFormField<JComponent> impleme
 
         if (required) {
             getComponent().setBorder(
-                    BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(Color.RED),
+                    BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(ModernTheme.adaptive(ModernTheme::getFailureColor)),
                             BorderFactory.createEmptyBorder(2, 2, 2, 2)));
         } else {
             getComponent().setBorder(
-                    BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(Color.GRAY),
+                    BorderFactory.createCompoundBorder(ModernTheme.createSeparatorBorder(1, 1, 1, 1),
                             BorderFactory.createEmptyBorder(2, 2, 2, 2)));
         }
     }

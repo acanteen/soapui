@@ -16,6 +16,8 @@
 
 package com.eviware.soapui.support.editor.inspectors.auth;
 
+import com.eviware.soapui.support.ui.ModernTheme;
+
 import com.eviware.soapui.config.TimeUnitConfig;
 import com.eviware.soapui.impl.rest.OAuth2Profile;
 import org.apache.commons.lang.WordUtils;
@@ -27,7 +29,6 @@ import javax.swing.JPanel;
 import javax.swing.JRadioButton;
 import javax.swing.JTextField;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
@@ -62,7 +63,7 @@ class ExpirationTimeChooser extends JPanel {
 
         JPanel centerPanel = new JPanel(new BorderLayout(0, 0));
         JLabel label = new JLabel("<html>Here you can set an expiry time if the OAuth 2 server doesn't,<br/>so that the token retrieval can be automated.</html>");
-        label.setForeground(new Color(143, 143, 143));
+        label.setForeground(ModernTheme.adaptive(ModernTheme::getHintColor));
         centerPanel.add(label, BorderLayout.NORTH);
         add(centerPanel, BorderLayout.CENTER);
 

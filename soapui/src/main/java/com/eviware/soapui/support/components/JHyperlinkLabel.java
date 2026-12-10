@@ -17,6 +17,7 @@
 package com.eviware.soapui.support.components;
 
 import com.eviware.soapui.support.Tools;
+import com.eviware.soapui.support.ui.ModernTheme;
 
 import javax.swing.JLabel;
 import java.awt.Color;
@@ -32,9 +33,14 @@ public class JHyperlinkLabel extends JLabel {
     public JHyperlinkLabel(String label) {
         super(label);
 
-        setForeground(Color.BLUE.darker());
         setCursor(new Cursor(Cursor.HAND_CURSOR));
         addMouseListener(new HyperlinkLabelMouseAdapter());
+    }
+
+    @Override
+    public void updateUI() {
+        super.updateUI();
+        setForeground(ModernTheme.getLinkColor());
     }
 
     @Override

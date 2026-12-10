@@ -16,6 +16,8 @@
 
 package com.eviware.soapui.actions;
 
+import com.eviware.soapui.support.ui.ModernTheme;
+
 import com.eviware.soapui.analytics.Analytics;
 import com.eviware.soapui.analytics.UniqueUserIdentifier;
 import com.eviware.soapui.support.DefaultHyperlinkListener;
@@ -92,7 +94,7 @@ public class SumbitUserInfoAction {
             setModal(true);
 
             JPanel jBasePanel = new JPanel(new BorderLayout(5, 5));
-            jBasePanel.setBorder(new LineBorder(new Color(170, 170, 170), 2));
+            jBasePanel.setBorder(new LineBorder(ModernTheme.adaptive(ModernTheme::getBorderColor), 2));
             setBackgroundColor(jBasePanel);
             this.add(jBasePanel);
 
@@ -102,7 +104,7 @@ public class SumbitUserInfoAction {
             JLabel jCaption = new JLabel("  " + DIALOG_CAPTION);
             jCaption.setOpaque(true);
             jCaption.setPreferredSize(new Dimension(300, 25));
-            jCaption.setBackground(new Color(166, 192, 229));
+            jCaption.setBackground(ModernTheme.adaptive(ModernTheme::getHighlightBackground));
 
             String dialogDescription = DIALOG_DESCRIPTION +
                     " <a href=\"" + TERMS_OF_USE_URL + "\" target=\"_top\">" + TERMS_OF_USE + "</a> and " +
@@ -192,9 +194,8 @@ public class SumbitUserInfoAction {
 
         private JPanel buildButtonsPanel() {
             JButton jOkBtn = new JButton(OK_BTN_CAPTION);
-            jOkBtn.setBorder(new LineBorder(new Color(200, 200, 200), 1));
-            jOkBtn.setBackground(new Color(157, 200, 130));
-            jOkBtn.setOpaque(true);
+            // the primary action in the accent colour, as elsewhere in the app; FlatLaf draws the button itself
+            jOkBtn.setBackground(ModernTheme.ACCENT_BLUE);
             jOkBtn.setForeground(Color.WHITE);
             jOkBtn.setPreferredSize(new Dimension(300, 24));
             jOkBtn.addActionListener(new ActionListener() {
@@ -213,12 +214,6 @@ public class SumbitUserInfoAction {
             jOkPanel.add(jOkBtn);
 
             JButton jSkip = new JButton(SKIP_BTN_CAPTION);
-            jSkip.setBorder(new LineBorder(new Color(170, 170, 170), 1));
-            jSkip.setForeground(new Color(170, 170, 170));
-            if (UISupport.isMac()) {
-                jSkip.setBackground(new Color(236, 236, 236));
-            }
-            jSkip.setOpaque(true);
             jSkip.setPreferredSize(new Dimension(60, 20));
             jSkip.addActionListener(new ActionListener() {
                 @Override

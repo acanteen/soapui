@@ -16,6 +16,8 @@
 
 package com.eviware.soapui.impl.actions;
 
+import com.eviware.soapui.support.ui.ModernTheme;
+
 import com.eviware.soapui.impl.wsdl.support.HelpUrls;
 import com.eviware.soapui.support.MessageSupport;
 import com.eviware.soapui.support.UISupport;
@@ -29,7 +31,6 @@ import com.eviware.x.form.XFormField;
 import com.eviware.x.impl.swing.JTextFieldFormField;
 
 import javax.swing.AbstractAction;
-import java.awt.Color;
 import java.awt.Font;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
@@ -87,7 +88,7 @@ public class RestUriDialogHandler {
             textField.requestFocus();
             originalFont = textField.getFont();
             textField.setFont(originalFont.deriveFont(Font.ITALIC));
-            textField.setForeground(new Color(170, 170, 170));
+            textField.setForeground(ModernTheme.adaptive(ModernTheme::getHintColor));
             addListenersToTextField();
         }
         return dialog;
@@ -99,7 +100,7 @@ public class RestUriDialogHandler {
                 defaultURIReplaced = true;
                 textField.setText("");
                 textField.setFont(originalFont);
-                textField.setForeground(Color.BLACK);
+                textField.setForeground(javax.swing.UIManager.getColor("TextField.foreground"));
             } finally {
                 if (initialKeyListener != null) {
                     textField.removeKeyListener(initialKeyListener);

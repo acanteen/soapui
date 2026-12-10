@@ -16,6 +16,8 @@
 
 package com.eviware.x.impl.swing;
 
+import com.eviware.soapui.support.ui.ModernTheme;
+
 import com.eviware.soapui.support.HelpActionMarker;
 import com.eviware.soapui.support.StringUtils;
 import com.eviware.soapui.support.UISupport;
@@ -34,7 +36,6 @@ import javax.swing.ImageIcon;
 import javax.swing.JDialog;
 import javax.swing.JPanel;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Dialog.ModalityType;
 import java.awt.Dimension;
 import java.util.concurrent.CountDownLatch;
@@ -65,9 +66,7 @@ public class JFormDialog extends SwingXFormDialog {
         dialog.getContentPane().add(panel, BorderLayout.CENTER);
 
         buttons
-                .setBorder(BorderFactory.createCompoundBorder(BorderFactory.createCompoundBorder(
-                        BorderFactory.createMatteBorder(1, 0, 0, 0, Color.GRAY),
-                        BorderFactory.createMatteBorder(1, 0, 0, 0, Color.WHITE)), BorderFactory.createEmptyBorder(3, 5,
+                .setBorder(BorderFactory.createCompoundBorder(ModernTheme.createSeparatorBorder(1, 0, 0, 0), BorderFactory.createEmptyBorder(3, 5,
                         3, 5)));
 
         dialog.getContentPane().add(buttons, BorderLayout.SOUTH);

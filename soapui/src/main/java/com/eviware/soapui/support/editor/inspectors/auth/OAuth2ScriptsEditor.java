@@ -16,6 +16,7 @@
 
 package com.eviware.soapui.support.editor.inspectors.auth;
 
+import com.eviware.soapui.support.ui.ModernTheme;
 import com.eviware.soapui.impl.rest.OAuth2Profile;
 import com.eviware.soapui.impl.rest.actions.oauth.BrowserListenerAdapter;
 import com.eviware.soapui.impl.rest.actions.oauth.JavaScriptValidationError;
@@ -151,7 +152,7 @@ public class OAuth2ScriptsEditor extends JPanel {
             scriptsPanel.add(inputPanel);
         }
         JPanel parentPanel = new JPanel(new BorderLayout());
-        parentPanel.setBorder(new CompoundBorder(new LineBorder(Color.BLACK), new EmptyBorder(15, 15, 15, 15)));
+        parentPanel.setBorder(new CompoundBorder(new LineBorder(ModernTheme.adaptive(ModernTheme::getBorderColor)), new EmptyBorder(15, 15, 15, 15)));
         parentPanel.add(scriptsPanel, BorderLayout.CENTER);
         return parentPanel;
     }
@@ -280,7 +281,7 @@ public class OAuth2ScriptsEditor extends JPanel {
                 }
             };
             addMouseListener(selectionHandler);
-            setBorder(BorderFactory.createLineBorder(Color.WHITE));
+            setBorder(BorderFactory.createLineBorder(ModernTheme.adaptive(ModernTheme::getCardBackground)));
             originalBackground = getBackground();
         }
 
@@ -292,7 +293,7 @@ public class OAuth2ScriptsEditor extends JPanel {
         }
 
         public void highlight() {
-            setBorder(BorderFactory.createLineBorder(Color.GRAY));
+            setBorder(BorderFactory.createLineBorder(ModernTheme.ACCENT_BLUE));
             setBackground(aDarkerShadeThan(originalBackground));
         }
 
@@ -302,7 +303,7 @@ public class OAuth2ScriptsEditor extends JPanel {
         }
 
         public void removeHighlight() {
-            setBorder(BorderFactory.createLineBorder(Color.WHITE));
+            setBorder(BorderFactory.createLineBorder(ModernTheme.adaptive(ModernTheme::getCardBackground)));
             setBackground(originalBackground);
         }
 

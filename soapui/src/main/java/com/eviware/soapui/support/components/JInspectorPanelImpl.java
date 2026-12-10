@@ -16,6 +16,8 @@
 
 package com.eviware.soapui.support.components;
 
+import com.eviware.soapui.support.ui.ModernTheme;
+
 import com.jgoodies.looks.HeaderStyle;
 import com.jgoodies.looks.Options;
 
@@ -31,7 +33,6 @@ import javax.swing.border.LineBorder;
 import javax.swing.plaf.basic.BasicSplitPaneUI;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
-import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Graphics;
@@ -84,8 +85,7 @@ public class JInspectorPanelImpl extends JPanel implements PropertyChangeListene
             mainSplit.setRightComponent(contentComponent);
             JPanel p = new JPanel(new BorderLayout());
             p.add(toolbar);
-            Color borderColor = javax.swing.UIManager.getColor("Component.borderColor");
-            p.setBorder(BorderFactory.createMatteBorder(0, 0, 0, 1, borderColor != null ? borderColor : Color.LIGHT_GRAY));
+            p.setBorder(ModernTheme.createSeparatorBorder(0, 0, 0, 1));
             toolbar.setBorder(BorderFactory.createEmptyBorder(2, 3, 0, 4));
             mainSplit.setLeftComponent(inspectorPanel);
             mainSplit.setResizeWeight(0.2);

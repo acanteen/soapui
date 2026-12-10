@@ -200,8 +200,8 @@ public class SoapUIDragAndDropHandler implements DragGestureListener, DragSource
 
         // Constructor...
         public SoapUIDropTargetListener() {
-            _colorCueLine = new Color(SystemColor.controlShadow.getRed(), SystemColor.controlShadow.getGreen(),
-                    SystemColor.controlShadow.getBlue(), 128);
+            // the drop position line in the accent colour, visible on light and dark backgrounds
+            _colorCueLine = new Color(53, 116, 240, 200);
 
             // Set up a hover timer, so that a node will be automatically expanded
             _timerHover = new Timer(1000, new ActionListener() {

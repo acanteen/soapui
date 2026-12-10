@@ -16,13 +16,14 @@
 
 package com.eviware.x.impl.swing;
 
+import com.eviware.soapui.support.ui.ModernTheme;
+
 import com.eviware.soapui.support.DocumentListenerAdapter;
 import com.eviware.soapui.support.components.JUndoableTextField;
 import com.eviware.x.form.XFormTextField;
 
 import javax.swing.BorderFactory;
 import javax.swing.text.Document;
-import java.awt.Color;
 
 public class JTextFieldFormField extends AbstractSwingXFormField<JUndoableTextField> implements XFormTextField {
     private boolean updating;
@@ -51,11 +52,11 @@ public class JTextFieldFormField extends AbstractSwingXFormField<JUndoableTextFi
 
         if (required) {
             getComponent().setBorder(
-                    BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(Color.RED),
+                    BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(ModernTheme.adaptive(ModernTheme::getFailureColor)),
                             BorderFactory.createEmptyBorder(2, 2, 2, 2)));
         } else {
             getComponent().setBorder(
-                    BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(Color.GRAY),
+                    BorderFactory.createCompoundBorder(ModernTheme.createSeparatorBorder(1, 1, 1, 1),
                             BorderFactory.createEmptyBorder(2, 2, 2, 2)));
         }
     }

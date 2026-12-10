@@ -16,6 +16,8 @@
 
 package com.eviware.soapui.impl.wsdl.mock.dispatch;
 
+import com.eviware.soapui.support.ui.ModernTheme;
+
 import com.eviware.soapui.SoapUI;
 import com.eviware.soapui.config.MockOperationQueryMatchDispatchConfig;
 import com.eviware.soapui.impl.support.actions.ShowOnlineHelpAction;
@@ -655,7 +657,9 @@ public class QueryMatchMockOperationDispatcher extends AbstractMockOperationDisp
 
             Query query = (Query) value;
             component.setText(query.getName());
-            component.setForeground(((Query) value).isDisabled() ? Color.GRAY : defaultForeground);
+            if (((Query) value).isDisabled() && !isSelected) {
+                component.setForeground(ModernTheme.getHintColor());
+            }
 
             return component;
         }

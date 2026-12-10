@@ -37,9 +37,16 @@ import java.awt.Dimension;
 public class ProgressBarSecurityScanAdapter extends SecurityTestRunListenerAdapter {
 
     private static final String SKIPPED_VALUE = "SKIPPED";
-    private static final Color OK_COLOR = new Color(0, 204, 102);
-    private static final Color FAILED_COLOR = new Color(255, 102, 0);
-    private static final Color MISSING_ASSERTION_COLOR = new Color(204, 153, 255);
+    // resolved on use so the bar follows the light/dark theme
+    private static Color okColor() {
+        return com.eviware.soapui.support.ui.ModernTheme.getSuccessColor();
+    }
+    private static Color failedColor() {
+        return com.eviware.soapui.support.ui.ModernTheme.getFailureColor();
+    }
+    private static Color missingAssertionColor() {
+        return com.eviware.soapui.support.ui.ModernTheme.isDark() ? new Color(192, 132, 252) : new Color(124, 58, 237);
+    }
 
     private static final String STATE_RUN = "No Alerts";
     private static final String STATE_FAIL = "Alerts";
@@ -91,7 +98,7 @@ public class ProgressBarSecurityScanAdapter extends SecurityTestRunListenerAdapt
                 .equals(this.securityCheck.getTestStep().getId())
                 && this.securityCheck.getName().equals(securityCheckReqResult.getSecurityScan().getName())) {
             if (securityCheck.getAssertionCount() == 0) {
-                progressBar.setForeground(MISSING_ASSERTION_COLOR);
+                progressBar.setForeground(missingAssertionColor());
                 progressBar.setString(STATE_MISSING_ASSERTIONS);
                 if (progressBar.getValue() >= progressBar.getMaximum() * .9) {
                     progressBar.setMaximum(progressBar.getMaximum() + 5);
@@ -103,24 +110,24 @@ public class ProgressBarSecurityScanAdapter extends SecurityTestRunListenerAdapt
                         .getParameterList() != null
                         && ((AbstractSecurityScanWithProperties) this.securityCheck).getParameterHolder()
                         .getParameterList().size() == 0) {
-                    progressBar.setForeground(MISSING_ASSERTION_COLOR);
+                    progressBar.setForeground(missingAssertionColor());
                     progressBar.setString(STATE_MISSING_PARAMETERS);
                     progressBar.setValue(progressBar.getMaximum());
                 } else {
                     if (securityCheckReqResult.getStatus() == ResultStatus.FAILED) {
-                        progressBar.setForeground(FAILED_COLOR);
+                        progressBar.setForeground(failedColor());
                         progressBar.setString(STATE_FAIL);
                         alertsCounter++;
                     } else if (securityCheckReqResult.getStatus() == ResultStatus.OK) {
-                        if (!progressBar.getForeground().equals(FAILED_COLOR)) {
-                            progressBar.setForeground(OK_COLOR);
+                        if (!progressBar.getForeground().equals(failedColor())) {
+                            progressBar.setForeground(okColor());
                             progressBar.setString(STATE_RUN);
                         }
                     }
 
                     if (alertsCounter != 0) {
                         cntLabel.setOpaque(true);
-                        cntLabel.setBackground(FAILED_COLOR);
+                        cntLabel.setBackground(failedColor());
                         cntLabel.setText(prePostFix + alertsCounter + prePostFix);
                     }
 
@@ -141,7 +148,7 @@ public class ProgressBarSecurityScanAdapter extends SecurityTestRunListenerAdapt
 
         progressBar.setValue(0);
         progressBar.setString("");
-        progressBar.setForeground(OK_COLOR);
+        progressBar.setForeground(okColor());
         cntLabel.setOpaque(false);
         cntLabel.setText("");
         alertsCounter = 0;
@@ -157,7 +164,7 @@ public class ProgressBarSecurityScanAdapter extends SecurityTestRunListenerAdapt
             if (securityCheckResult.getStatus() != ResultStatus.CANCELED) {
 
                 if (securityCheck.getAssertionCount() == 0) {
-                    progressBar.setForeground(MISSING_ASSERTION_COLOR);
+                    progressBar.setForeground(missingAssertionColor());
                     progressBar.setString(STATE_MISSING_ASSERTIONS);
                 } else {
                     if (this.securityCheck instanceof AbstractSecurityScanWithProperties) {
@@ -165,7 +172,7 @@ public class ProgressBarSecurityScanAdapter extends SecurityTestRunListenerAdapt
                         if (scanWithProperties.getParameterHolder() != null
                                 && (scanWithProperties.getParameterHolder().getParameterList() != null && (scanWithProperties
                                 .getParameterHolder().getParameterList().size() == 0))) {
-                            progressBar.setForeground(MISSING_ASSERTION_COLOR);
+                            progressBar.setForeground(missingAssertionColor());
                             progressBar.setString(STATE_MISSING_PARAMETERS);
                         } else if (securityCheckResult.getStatus() == ResultStatus.SKIPPED) {
                             progressBar.setForeground(defaultBackground);

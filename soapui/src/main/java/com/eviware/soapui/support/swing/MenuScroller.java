@@ -16,6 +16,8 @@
 
 package com.eviware.soapui.support.swing;
 
+import com.eviware.soapui.support.ui.ModernTheme;
+
 /**
  * @(#)MenuScroller.java	1.4.1 2010-09-29
  */
@@ -32,7 +34,6 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import javax.swing.event.PopupMenuEvent;
 import javax.swing.event.PopupMenuListener;
-import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Graphics;
@@ -582,10 +583,10 @@ public class MenuScroller {
         public void paintIcon(Component c, Graphics g, int x, int y) {
             Dimension size = c.getSize();
             Graphics g2 = g.create(size.width / 2 - 5, size.height / 2 - 5, 10, 10);
-            g2.setColor(Color.GRAY);
+            g2.setColor(ModernTheme.getHintColor());
             g2.drawPolygon(xPoints, yPoints, 3);
             if (c.isEnabled()) {
-                g2.setColor(Color.BLACK);
+                g2.setColor(c.getForeground());
                 g2.fillPolygon(xPoints, yPoints, 3);
             }
             g2.dispose();

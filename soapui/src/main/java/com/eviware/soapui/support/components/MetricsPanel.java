@@ -16,6 +16,8 @@
 
 package com.eviware.soapui.support.components;
 
+import com.eviware.soapui.support.ui.ModernTheme;
+
 import com.eviware.soapui.support.UISupport;
 import com.eviware.soapui.support.swing.JTableFactory;
 import org.jdesktop.swingx.JXTable;
@@ -121,8 +123,8 @@ public class MetricsPanel extends JPanel {
             table.getColumn(0).setWidth(195);
             table.getColumn(0).setMinWidth(195);
 
-            InternalHeaderRenderer internalHeaderRenderer = new InternalHeaderRenderer(table.getTableHeader()
-                    .getBackground());
+            // the header colour is read from the table while rendering, so it follows a light/dark switch
+            InternalHeaderRenderer internalHeaderRenderer = new InternalHeaderRenderer();
             InternalCellRenderer internalCellRenderer = new InternalCellRenderer();
 
             for (int c = 0; c < table.getColumnCount(); c++) {
@@ -232,8 +234,11 @@ public class MetricsPanel extends JPanel {
             setFont(boldFont);
             if (color != null) {
                 setBackground(color);
+            } else if (arg0 != null && arg0.getTableHeader() != null) {
+                setBackground(arg0.getTableHeader().getBackground());
+                setForeground(arg0.getTableHeader().getForeground());
             }
-            setBorder(BorderFactory.createCompoundBorder(BorderFactory.createEtchedBorder(),
+            setBorder(BorderFactory.createCompoundBorder(ModernTheme.createSeparatorBorder(0, 0, 1, 1),
                     BorderFactory.createEmptyBorder(0, 2, 1, 2)));
             return result;
         }

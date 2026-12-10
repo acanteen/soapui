@@ -16,6 +16,8 @@
 
 package com.eviware.soapui.impl.wsdl.panels.loadtest;
 
+import com.eviware.soapui.support.ui.ModernTheme;
+
 import com.eviware.soapui.impl.wsdl.loadtest.ColorPalette;
 import com.eviware.soapui.impl.wsdl.loadtest.WsdlLoadTest;
 import com.eviware.soapui.impl.wsdl.loadtest.data.LoadTestStatistics;
@@ -49,9 +51,9 @@ import java.awt.image.BufferedImage;
  */
 
 public class JStatisticsHistoryGraph extends JComponent implements Scrollable {
-    private static final Color THREADCOUNT_COLOR = Color.GREEN.darker();
+    private static final Color THREADCOUNT_COLOR = ModernTheme.adaptive(new Color(0, 150, 0), new Color(74, 222, 128));
     private static final int SCROLL_AHEAD = 50;
-    private static final Color TOTAL_COLOR = Color.BLACK;
+    private static final Color TOTAL_COLOR = ModernTheme.adaptive(Color.BLACK, new Color(223, 225, 229));
 
     private final WsdlLoadTest loadTest;
     private final LoadTestStatistics statisticsModel;

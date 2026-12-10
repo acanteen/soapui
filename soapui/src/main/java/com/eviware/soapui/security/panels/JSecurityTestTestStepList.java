@@ -56,7 +56,6 @@ import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.TreePath;
 import javax.swing.tree.TreeSelectionModel;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Insets;
@@ -81,6 +80,7 @@ public class JSecurityTestTestStepList extends JPanel implements TreeSelectionLi
     private SecurityTest securityTest;
     private final TestSuiteListener testSuiteListener = new InternalTestSuiteListener();
     private JXTree securityTestTree;
+    private static final String CUSTOM_TREE_UI = "soapui.securityTree.customUi";
     private AddSecurityScanAction addSecurityScanAction;
     private ConfigureSecurityScanAction configureSecurityScanAction;
     private RemoveSecurityScanAction removeSecurityScanAction;
@@ -155,9 +155,19 @@ public class JSecurityTestTestStepList extends JPanel implements TreeSelectionLi
         testStepPopUp.add(new ShowOnlineHelpAction(HelpUrls.RESPONSE_ASSERTIONS_HELP_URL));
 
         treeModel = new SecurityScanTree(securityTest, new SecurityTreeRootNode(securityTest));
-        securityTestTree = new JXTree(treeModel);
+        securityTestTree = new JXTree(treeModel) {
+            @Override
+            public void updateUI() {
+                super.updateUI();
+                // a light/dark switch installs the look and feel's tree UI; put back the one that makes rows full width
+                if (getClientProperty(CUSTOM_TREE_UI) != null && !(getUI() instanceof CustomTreeUI)) {
+                    setUI(new CustomTreeUI());
+                }
+            }
+        };
         securityTestTree.putClientProperty("JTree.lineStyle", "None");
         securityTestTree.setUI(new CustomTreeUI());
+        securityTestTree.putClientProperty(CUSTOM_TREE_UI, Boolean.TRUE);
         securityTestTree.setRootVisible(false);
         securityTestTree.setLargeModel(true);
         cellRender = new SecurityTreeCellRender();
@@ -167,7 +177,6 @@ public class JSecurityTestTestStepList extends JPanel implements TreeSelectionLi
         securityTestTree.addMouseListener(this);
         securityTestTree.setRowHeight(30);
         securityTestTree.setToggleClickCount(0);
-        securityTestTree.setBackground(new Color(240, 240, 240));
         securityTestTree.setScrollsOnExpand(true);
         add(toolbar, BorderLayout.NORTH);
         scrollPane = new JScrollPane(securityTestTree);

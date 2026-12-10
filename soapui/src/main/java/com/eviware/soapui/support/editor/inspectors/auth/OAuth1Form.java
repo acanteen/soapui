@@ -1,5 +1,7 @@
 package com.eviware.soapui.support.editor.inspectors.auth;
 
+import com.eviware.soapui.support.ui.ModernTheme;
+
 import com.eviware.soapui.SoapUI;
 import com.eviware.soapui.config.AccessTokenStatusConfig;
 import com.eviware.soapui.impl.rest.OAuth1Profile;
@@ -50,9 +52,9 @@ public class OAuth1Form extends AbstractAuthenticationForm implements OAuth1Toke
     private static final Insets TOKEN_FIELD_INSETS = new Insets(5, 5, 5, 5);
     private static final float TOKEN_STATUS_TEXT_FONT_SCALE = 0.95f;
     private static final String GET_ACCESS_TOKEN_BUTTON_DEFAULT_LABEL = "Get Token";
-    private final Color DEFAULT_COLOR = Color.WHITE;
-    private final Color SUCCESS_COLOR = new Color(0xccffcb);
-    private final Color FAIL_COLOR = new Color(0xffcccc);
+    private final Color DEFAULT_COLOR = ModernTheme.adaptive(() -> javax.swing.UIManager.getColor("TextField.background"));
+    private final Color SUCCESS_COLOR = ModernTheme.adaptive(ModernTheme::getSuccessBackground);
+    private final Color FAIL_COLOR = ModernTheme.adaptive(ModernTheme::getFailureBackground);
     private final AbstractXmlInspector inspector;
     private final OAuth1TokenStatusChangeManager statusChangeManager;
     private OAuth1Profile profile;

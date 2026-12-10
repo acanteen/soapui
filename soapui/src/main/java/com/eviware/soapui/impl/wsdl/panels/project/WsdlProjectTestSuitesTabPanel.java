@@ -54,7 +54,7 @@ import javax.swing.JTabbedPane;
 import javax.swing.JToggleButton;
 import javax.swing.SwingUtilities;
 import java.awt.BorderLayout;
-import java.awt.Color;
+import com.eviware.soapui.support.ui.ModernTheme;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.event.ActionEvent;
@@ -252,7 +252,7 @@ public class WsdlProjectTestSuitesTabPanel extends JPanel {
         runAction.setEnabled(false);
         cancelAction.setEnabled(true);
         testSuiteList.setEnabled(false);
-        progressBar.setForeground(Color.GREEN.darker());
+        progressBar.setForeground(ModernTheme.getSuccessColor());
     }
 
     protected void afterRun() {
@@ -261,7 +261,7 @@ public class WsdlProjectTestSuitesTabPanel extends JPanel {
         testSuiteList.setEnabled(true);
 
         progressBar.setString(projectRunner.getStatus().toString());
-        progressBar.setForeground(projectRunner.isFailed() ? Color.RED : Color.GREEN.darker());
+        progressBar.setForeground(projectRunner.isFailed() ? ModernTheme.getFailureColor() : ModernTheme.getSuccessColor());
     }
 
     private final class InternalProjectListener extends ProjectListenerAdapter {

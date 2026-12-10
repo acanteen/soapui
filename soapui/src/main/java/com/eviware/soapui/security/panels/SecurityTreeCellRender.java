@@ -51,8 +51,31 @@ public class SecurityTreeCellRender implements TreeCellRenderer {
 
     Map<DefaultMutableTreeNode, Component> componentTree = new HashMap<>();
     private JTree tree;
-    Color selected = new Color(205, 205, 205);
-    Color unselected = new Color(228, 228, 228);
+    // Resolved on every render so the rows follow the light/dark theme.
+    private static Color selected() {
+        return javax.swing.UIManager.getColor("Tree.selectionInactiveBackground") != null
+                ? javax.swing.UIManager.getColor("Tree.selectionInactiveBackground")
+                : com.eviware.soapui.support.ui.ModernTheme.getHighlightBackground();
+    }
+
+    /**
+     * The row components are cached per node and are not part of the tree's component hierarchy, so a light/dark
+     * switch never reaches them. Bring them onto the current look and feel the next time they are rendered.
+     */
+    private static void refreshLookAndFeel(javax.swing.JComponent row) {
+        Object laf = javax.swing.UIManager.getLookAndFeel();
+        if (row.getClientProperty(LAF_KEY) != laf) {
+            javax.swing.SwingUtilities.updateComponentTreeUI(row);
+            row.putClientProperty(LAF_KEY, laf);
+        }
+    }
+
+    private static final String LAF_KEY = "soapui.securityTree.lookAndFeel";
+
+    private static Color unselected() {
+        return com.eviware.soapui.support.ui.ModernTheme.getCardBackground();
+    }
+
     //	Color noSecurable = new Color( 102, 102, 102 );
     private boolean released;
 
@@ -168,7 +191,7 @@ public class SecurityTreeCellRender implements TreeCellRenderer {
                 progressBar.setString("");
                 progressBar.setIndeterminate(false);
 
-                progressBar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 1, Color.LIGHT_GRAY));
+                progressBar.setBorder(com.eviware.soapui.support.ui.ModernTheme.createSeparatorBorder(0, 0, 1, 1));
 
                 progressPanel.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 0));
                 progressPanel.add(progressBar);
@@ -177,9 +200,9 @@ public class SecurityTreeCellRender implements TreeCellRenderer {
                 progressBar.setInheritsPopupMenu(true);
 
                 cntLabel = new JLabel("");
-                cntLabel.setForeground(Color.white);
-                cntLabel.setBackground(selected);
-                cntLabel.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY));
+                cntLabel.setForeground(Color.WHITE);
+                cntLabel.setBackground(selected());
+                cntLabel.setBorder(com.eviware.soapui.support.ui.ModernTheme.createSeparatorBorder(1, 1, 1, 1));
 
                 progressPanel.add(cntLabel);
                 add(progressPanel, BorderLayout.LINE_END);
@@ -194,7 +217,7 @@ public class SecurityTreeCellRender implements TreeCellRenderer {
             add(innerLeftPanel, BorderLayout.LINE_START);
 
             setSelected(sel);
-            setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.black));
+            setBorder(com.eviware.soapui.support.ui.ModernTheme.createSeparatorBorder(0, 0, 1, 0));
             progressBarAdapter = new ProgressBarSecurityTestStepAdapter(tree, node, progressBar, securityTest, testStep,
                     cntLabel);
         }
@@ -205,26 +228,27 @@ public class SecurityTreeCellRender implements TreeCellRenderer {
         }
 
         public void setSelected(boolean sel) {
+            refreshLookAndFeel(this);
             if (AbstractSecurityScan.isSecurable(testStep)) {
                 if (sel) {
-                    this.setBackground(selected);
-                    this.label.setBackground(selected);
-                    this.innerLeftPanel.setBackground(selected);
-                    expandCollapseBtn.setBackground(selected);
-                    progressPanel.setBackground(selected);
+                    this.setBackground(selected());
+                    this.label.setBackground(selected());
+                    this.innerLeftPanel.setBackground(selected());
+                    expandCollapseBtn.setBackground(selected());
+                    progressPanel.setBackground(selected());
 
                 } else {
-                    this.setBackground(unselected);
-                    this.label.setBackground(unselected);
-                    this.innerLeftPanel.setBackground(unselected);
-                    expandCollapseBtn.setBackground(unselected);
-                    progressPanel.setBackground(unselected);
+                    this.setBackground(unselected());
+                    this.label.setBackground(unselected());
+                    this.innerLeftPanel.setBackground(unselected());
+                    expandCollapseBtn.setBackground(unselected());
+                    progressPanel.setBackground(unselected());
                 }
             } else {
-                this.setBackground(unselected);
-                this.label.setBackground(unselected);
-                this.innerLeftPanel.setBackground(unselected);
-                expandCollapseBtn.setBackground(unselected);
+                this.setBackground(unselected());
+                this.label.setBackground(unselected());
+                this.innerLeftPanel.setBackground(unselected());
+                expandCollapseBtn.setBackground(unselected());
             }
         }
 
@@ -328,7 +352,7 @@ public class SecurityTreeCellRender implements TreeCellRenderer {
             progressBar.setString("");
             progressBar.setIndeterminate(false);
 
-            progressBar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 1, Color.LIGHT_GRAY));
+            progressBar.setBorder(com.eviware.soapui.support.ui.ModernTheme.createSeparatorBorder(0, 0, 1, 1));
 
             progressPanel.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 0));
             progressPanel.add(progressBar);
@@ -337,15 +361,15 @@ public class SecurityTreeCellRender implements TreeCellRenderer {
             progressBar.setInheritsPopupMenu(true);
 
             cntLabel = new JLabel("");
-            cntLabel.setForeground(Color.white);
-            cntLabel.setBackground(selected);
-            cntLabel.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY));
+            cntLabel.setForeground(Color.WHITE);
+            cntLabel.setBackground(selected());
+            cntLabel.setBorder(com.eviware.soapui.support.ui.ModernTheme.createSeparatorBorder(1, 1, 1, 1));
 
             progressPanel.add(cntLabel);
             add(progressPanel, BorderLayout.LINE_END);
             add(leftInnerPanel, BorderLayout.LINE_START);
             setSelected(sel);
-            setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.black));
+            setBorder(com.eviware.soapui.support.ui.ModernTheme.createSeparatorBorder(0, 0, 1, 0));
 
             progressBarAdapter = new ProgressBarSecurityScanAdapter(tree, this.node, progressBar, securityCheck,
                     (SecurityTest) ((SecurityScan) securityCheck).getParent(), cntLabel);
@@ -362,16 +386,17 @@ public class SecurityTreeCellRender implements TreeCellRenderer {
         }
 
         public void setSelected(boolean sel) {
+            refreshLookAndFeel(this);
             if (sel) {
-                this.setBackground(selected);
-                this.label.setBackground(selected);
-                progressPanel.setBackground(selected);
-                leftInnerPanel.setBackground(selected);
+                this.setBackground(selected());
+                this.label.setBackground(selected());
+                progressPanel.setBackground(selected());
+                leftInnerPanel.setBackground(selected());
             } else {
-                this.setBackground(unselected);
-                this.label.setBackground(unselected);
-                progressPanel.setBackground(unselected);
-                leftInnerPanel.setBackground(unselected);
+                this.setBackground(unselected());
+                this.label.setBackground(unselected());
+                progressPanel.setBackground(unselected());
+                leftInnerPanel.setBackground(unselected());
             }
         }
 

@@ -16,6 +16,8 @@
 
 package com.eviware.soapui.impl.rest.panels.component;
 
+import com.eviware.soapui.support.ui.ModernTheme;
+
 import com.eviware.soapui.SoapUI;
 import com.eviware.soapui.impl.rest.RestResource;
 import com.eviware.soapui.impl.rest.support.RestUtils;
@@ -38,7 +40,6 @@ import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 import javax.swing.text.Document;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
@@ -123,7 +124,7 @@ class RestResourceEditorPopupWindow extends JDialog {
         panel.add(changeWarningLabel, BorderLayout.CENTER);
 
         panel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK),
+                ModernTheme.createSeparatorBorder(0, 0, 1, 0),
                 BorderFactory.createEmptyBorder(10, 10, 10, 10)));
 
         return panel;

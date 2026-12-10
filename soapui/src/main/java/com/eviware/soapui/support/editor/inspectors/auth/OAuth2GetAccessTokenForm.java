@@ -16,6 +16,7 @@
 
 package com.eviware.soapui.support.editor.inspectors.auth;
 
+import com.eviware.soapui.support.ui.ModernTheme;
 import com.eviware.soapui.SoapUI;
 import com.eviware.soapui.config.OAuth2FlowConfig;
 import com.eviware.soapui.impl.rest.OAuth2Profile;
@@ -69,7 +70,7 @@ public class OAuth2GetAccessTokenForm implements OAuth2AccessTokenStatusChangeLi
     private static final int NORMAL_SPACING = 10;
     private static final int GROUP_SPACING = 20;
 
-    private static final Color CARD_BORDER_COLOR = new Color(121, 121, 121);
+    private static final Color CARD_BORDER_COLOR = ModernTheme.adaptive(ModernTheme::getBorderColor);
 
     static final ImageIcon DEFAULT_ICON = null;
 

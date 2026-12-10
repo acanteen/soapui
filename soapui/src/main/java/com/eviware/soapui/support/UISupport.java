@@ -66,7 +66,6 @@ import javax.swing.KeyStroke;
 import javax.swing.ScrollPaneConstants;
 import javax.swing.UIManager;
 import javax.swing.border.Border;
-import javax.swing.plaf.basic.BasicProgressBarUI;
 import javax.swing.table.TableCellEditor;
 import javax.swing.table.TableColumn;
 import java.awt.BorderLayout;
@@ -310,29 +309,15 @@ public class UISupport {
 
     public static JPanel createProgressBarPanel(JProgressBar progressBar, int space, boolean indeterimate) {
         JPanel panel = new JPanel(new BorderLayout());
-
-        if (isMac()) {
-            // default native progress bar on mac ignores color settings, use a custom ui to get green/red
-            progressBar.setUI(new BasicProgressBarUI());
-        }
+        // FlatLaf draws the bar on every platform and honours the green/red foreground, so the old Aqua workaround
+        // (a BasicProgressBarUI on a hard-coded light grey frame) is no longer needed and looked wrong in dark mode.
 
         progressBar.setValue(0);
         progressBar.setStringPainted(true);
         progressBar.setString("");
         progressBar.setIndeterminate(indeterimate);
 
-        if (isMac()) {
-            progressBar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 1, Color.LIGHT_GRAY));
-            Border compound = BorderFactory.createCompoundBorder(
-                    BorderFactory.createMatteBorder(space, space, space, space, MAC_PROGRESSBAR_MATTE_BORDER_COLOR),
-                    BorderFactory.createLineBorder(MAC_PROGRESSBAR_LINE_BORDER_COLOR)
-            );
-            panel.setBorder(compound);
-            panel.setBackground(MAC_PROGRESSBAR_BACKGROUND_COLOR);
-        } else {
-            progressBar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 1, Color.LIGHT_GRAY));
-            panel.setBorder(BorderFactory.createEmptyBorder(space, space, space, space));
-        }
+        panel.setBorder(BorderFactory.createEmptyBorder(space, space, space, space));
         panel.add(progressBar, BorderLayout.CENTER);
 
         return panel;
@@ -514,7 +499,6 @@ public class UISupport {
 
     public static JPanel createTabPanel(JTabbedPane tabs, boolean addBorder) {
         GradientPanel panel = new GradientPanel(new BorderLayout());
-        panel.setForeground(Color.WHITE);
         if (tabs.getTabPlacement() == JTabbedPane.LEFT || tabs.getTabPlacement() == JTabbedPane.RIGHT) {
             panel.setDirection(GradientPanel.VERTICAL);
         }
@@ -523,9 +507,9 @@ public class UISupport {
 
         if (addBorder) {
             if (tabs.getTabPlacement() == JTabbedPane.TOP) {
-                panel.setBorder(BorderFactory.createMatteBorder(1, 1, 0, 0, Color.GRAY));
+                panel.setBorder(ModernTheme.createSeparatorBorder(1, 1, 0, 0));
             } else {
-                panel.setBorder(BorderFactory.createMatteBorder(0, 1, 0, 0, Color.GRAY));
+                panel.setBorder(ModernTheme.createSeparatorBorder(0, 1, 0, 0));
             }
         }
 
@@ -988,8 +972,13 @@ public class UISupport {
     }
 
     public static JLabel createLabelLink(final String url, String labelText) {
-        JLabel label = new JLabel(labelText);
-        label.setForeground(Color.BLUE);
+        JLabel label = new JLabel(labelText) {
+            @Override
+            public void updateUI() {
+                super.updateUI();
+                setForeground(ModernTheme.getLinkColor());
+            }
+        };
         label.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {

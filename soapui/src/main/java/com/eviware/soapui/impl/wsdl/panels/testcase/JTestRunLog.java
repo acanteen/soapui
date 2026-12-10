@@ -43,7 +43,7 @@ import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 import javax.swing.ListCellRenderer;
 import java.awt.BorderLayout;
-import java.awt.Color;
+import com.eviware.soapui.support.ui.ModernTheme;
 import java.awt.Component;
 import java.awt.Font;
 import java.awt.event.ActionEvent;
@@ -134,8 +134,6 @@ public class JTestRunLog extends JPanel implements TestRunLog {
             normalFont = getFont();
 
             hyperlinkLabel.setOpaque(true);
-            hyperlinkLabel.setForeground(Color.BLUE.darker().darker().darker());
-            hyperlinkLabel.setUnderlineColor(Color.GRAY);
             hyperlinkLabel.setBorder(BorderFactory.createEmptyBorder(0, 4, 3, 3));
         }
 
@@ -161,6 +159,7 @@ public class JTestRunLog extends JPanel implements TestRunLog {
             if (result != null && !getText().startsWith(" ->")) {
                 hyperlinkLabel.setText(getText());
                 hyperlinkLabel.setBackground(getBackground());
+                hyperlinkLabel.setForeground(isSelected ? getForeground() : ModernTheme.getLinkColor());
                 hyperlinkLabel.setEnabled(list.isEnabled());
 
                 if (result.getStatus() == TestStepStatus.OK) {

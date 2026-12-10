@@ -40,6 +40,7 @@ public class GradientPanel extends JPanel {
     private int direction = HORIZONTAL;
     private boolean cyclic;
     private int maxLength;
+    private boolean gradientEnabled;
 
     // --------------------------- CONSTRUCTORS ---------------------------
 
@@ -81,10 +82,17 @@ public class GradientPanel extends JPanel {
         this.maxLength = maxLength;
     }
 
+    public void setGradientEnabled(boolean gradientEnabled) {
+        this.gradientEnabled = gradientEnabled;
+    }
+
     // -------------------------- OTHER METHODS --------------------------
 
     public void paintComponent(Graphics g) {
-        if (isOpaque()) {
+        // Painted flat: the gradient ran from a hard-coded white into the theme colour, which showed as a white
+        // smear behind tab strips and dialog headers in dark mode. The gradient code below is kept for subclasses
+        // that explicitly ask for it with setGradientEnabled(true).
+        if (isOpaque() || !gradientEnabled) {
             super.paintComponent(g);
             return;
         }

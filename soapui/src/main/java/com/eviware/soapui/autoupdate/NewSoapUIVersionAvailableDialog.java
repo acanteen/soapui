@@ -16,6 +16,8 @@
 
 package com.eviware.soapui.autoupdate;
 
+import com.eviware.soapui.support.ui.ModernTheme;
+
 import com.eviware.soapui.SoapUI;
 import com.eviware.soapui.support.UISupport;
 
@@ -28,7 +30,6 @@ import javax.swing.JEditorPane;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
-import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -71,7 +72,7 @@ public class NewSoapUIVersionAvailableDialog extends JDialog {
 
         JEditorPane releaseNotesPane = createReleaseNotesPane();
         JScrollPane scb = new JScrollPane(releaseNotesPane);
-        scb.setBorder(BorderFactory.createTitledBorder(BorderFactory.createLineBorder(Color.black), "Release notes"));
+        scb.setBorder(BorderFactory.createTitledBorder(ModernTheme.createSeparatorBorder(1, 1, 1, 1), "Release notes"));
         mainPanel.add(scb, new GridBagConstraints(0, 3, 2, 1, 1, 1, GridBagConstraints.CENTER, GridBagConstraints.BOTH, new Insets(4, 4, 4, 4), 0, 0));
 
         JPanel toolbar = buildToolbar(this);

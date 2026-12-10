@@ -67,7 +67,7 @@ import javax.swing.JToggleButton;
 import javax.swing.SwingUtilities;
 import javax.swing.text.Document;
 import java.awt.BorderLayout;
-import java.awt.Color;
+import com.eviware.soapui.support.ui.ModernTheme;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.event.ActionEvent;
@@ -307,7 +307,7 @@ public class WsdlTestSuiteDesktopPanel extends KeySensitiveModelItemDesktopPanel
         runAction.setEnabled(false);
         cancelAction.setEnabled(testSuiteRunner != null);
         testCaseList.setEnabled(false);
-        progressBar.setForeground(Color.GREEN.darker());
+        progressBar.setForeground(ModernTheme.getSuccessColor());
     }
 
     protected void afterRun(WsdlTestSuiteRunner testSuiteRunner) {
@@ -316,7 +316,7 @@ public class WsdlTestSuiteDesktopPanel extends KeySensitiveModelItemDesktopPanel
         testCaseList.setEnabled(true);
 
         progressBar.setString(String.valueOf(testSuiteRunner.getStatus()));
-        progressBar.setForeground(testSuiteRunner.isFailed() ? Color.RED : Color.GREEN.darker());
+        progressBar.setForeground(testSuiteRunner.isFailed() ? ModernTheme.getFailureColor() : ModernTheme.getSuccessColor());
     }
 
     private final class InternalTestSuiteListener extends TestSuiteListenerAdapter {

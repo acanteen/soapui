@@ -35,14 +35,13 @@ import org.fife.ui.rsyntaxtextarea.SyntaxConstants;
 import org.fife.ui.rtextarea.RTextScrollPane;
 
 import javax.swing.Action;
-import javax.swing.BorderFactory;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
 import javax.swing.KeyStroke;
 import javax.swing.event.CaretListener;
 import javax.swing.text.Document;
 import java.awt.BorderLayout;
-import java.awt.Color;
+import com.eviware.soapui.support.ui.ModernTheme;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.event.FocusAdapter;
@@ -90,8 +89,9 @@ public class GroovyEditor extends JPanel implements JEditorStatusBarTarget, Prop
             editArea.setSyntaxEditingStyle(SyntaxConstants.SYNTAX_STYLE_JAVASCRIPT);
         }
 
+        // theme colours (dark or light background and syntax palette); the editor font from the settings wins
+        ModernTheme.styleCodeEditor(editArea);
         editArea.setFont(editorFont);
-        editArea.setBorder(BorderFactory.createMatteBorder(0, 2, 0, 0, Color.WHITE));
 
         editArea.setText(model.getScript());
         editArea.setCaretPosition(0);
@@ -109,6 +109,7 @@ public class GroovyEditor extends JPanel implements JEditorStatusBarTarget, Prop
         settings.addSettingsListener(settingsListener);
 
         scrollPane = new RTextScrollPane(editArea, true);
+        ModernTheme.styleCodeScrollPane(scrollPane);
         scrollPane.setPreferredSize(new Dimension(500, 300));
         add(scrollPane);
 

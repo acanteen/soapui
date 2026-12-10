@@ -16,6 +16,8 @@
 
 package com.eviware.soapui.support.resolver;
 
+import com.eviware.soapui.support.ui.ModernTheme;
+
 import com.eviware.soapui.impl.wsdl.AbstractWsdlModelItem;
 import com.eviware.soapui.impl.wsdl.actions.project.SimpleDialog;
 import com.eviware.soapui.model.ModelItem;
@@ -394,8 +396,8 @@ public class ResolveDialog {
 
     @SuppressWarnings("serial")
     private class PathCellRenderer extends DefaultTableCellRenderer {
-        private Color greenColor = Color.GREEN.darker().darker();
-        private Color redColor = Color.RED.darker().darker();
+        private Color greenColor = ModernTheme.adaptive(ModernTheme::getSuccessColor);
+        private Color redColor = ModernTheme.adaptive(ModernTheme::getFailureColor);
 
         @SuppressWarnings("unchecked")
         @Override

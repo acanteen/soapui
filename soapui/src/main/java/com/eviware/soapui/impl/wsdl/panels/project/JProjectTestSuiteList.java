@@ -41,7 +41,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JProgressBar;
 import java.awt.BorderLayout;
-import java.awt.Color;
+import com.eviware.soapui.support.ui.ModernTheme;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
@@ -281,9 +281,9 @@ public class JProjectTestSuiteList extends JPanel {
 
         public void setSelected(boolean selected) {
             if (selected) {
-                setBorder(BorderFactory.createLineBorder(Color.GRAY));
+                setBorder(BorderFactory.createLineBorder(ModernTheme.ACCENT_BLUE));
             } else {
-                setBorder(BorderFactory.createLineBorder(Color.WHITE));
+                setBorder(ModernTheme.createSeparatorBorder(1, 1, 1, 1));
             }
         }
 

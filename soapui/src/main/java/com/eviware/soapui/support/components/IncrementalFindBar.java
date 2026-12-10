@@ -504,7 +504,7 @@ public class IncrementalFindBar extends JPanel {
             countLabel.setText(String.format("%,d of %s", current + 1, total));
         }
         countLabel.setForeground(!query.isEmpty() && !has
-                ? UIManager.getColor("Component.error.focusedBorderColor") : UIManager.getColor("Label.disabledForeground"));
+                ? ModernTheme.getFailureColor() : ModernTheme.getHintColor());
     }
 
     // --- replacing ---------------------------------------------------------------------------------------------

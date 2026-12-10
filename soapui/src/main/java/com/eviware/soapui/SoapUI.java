@@ -471,7 +471,6 @@ public class SoapUI {
         separatorPanel.setMaximumSize(new Dimension(5, 40));
         JSeparator separator = new JSeparator();
         separator.setOrientation(JSeparator.VERTICAL);
-        separator.setBackground(new Color(112, 112, 112));
         separator.setLocation(10, 0);
         separatorPanel.add(separator);
         mainToolbar.add(separatorPanel);
@@ -503,9 +502,10 @@ public class SoapUI {
                     ModernTheme.getCurrentMode() == mode);
             item.addActionListener(e -> {
                 ModernTheme.applyTheme(mode);
-                if (frame != null) {
-                    SwingUtilities.updateComponentTreeUI(frame);
-                    ModernTheme.refreshOpenEditors(frame);
+                // applyTheme updates every window's look and feel; the code editors keep their own colours, so
+                // restyle them in all windows (detached editors and dialogs too), not only the main frame
+                for (java.awt.Window window : java.awt.Window.getWindows()) {
+                    ModernTheme.refreshOpenEditors(window);
                 }
             });
             themeGroup.add(item);

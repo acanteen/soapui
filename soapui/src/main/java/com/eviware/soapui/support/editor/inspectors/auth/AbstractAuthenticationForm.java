@@ -16,6 +16,7 @@
 
 package com.eviware.soapui.support.editor.inspectors.auth;
 
+import com.eviware.soapui.support.ui.ModernTheme;
 import com.eviware.soapui.support.components.SimpleBindingForm;
 import com.jgoodies.forms.layout.ColumnSpec;
 import com.jgoodies.forms.layout.FormLayout;
@@ -30,8 +31,8 @@ import java.awt.Color;
 public abstract class AbstractAuthenticationForm {
     protected static final ColumnSpec LABEL_COLUMN = new ColumnSpec("left:72dlu");
     protected static final ColumnSpec RIGHTMOST_COLUMN = new ColumnSpec("5px");
-    protected static final Color CARD_BORDER_COLOR = new Color(121, 121, 121);
-    protected static final Color CARD_BACKGROUND_COLOR = new Color(228, 228, 228);
+    protected static final Color CARD_BORDER_COLOR = ModernTheme.adaptive(ModernTheme::getBorderColor);
+    protected static final Color CARD_BACKGROUND_COLOR = ModernTheme.adaptive(ModernTheme::getCardBackground);
     protected static final int TOP_SPACING = 10;
     protected static final int GROUP_SPACING = 20;
 

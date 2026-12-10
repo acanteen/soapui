@@ -178,6 +178,49 @@ Every code editor now has the same toolbar: the XML and JSON views of requests a
 - Read-only XML views no longer write their displayed text back into the document. Formatting a response with ⇧⌘F used to overwrite the stored XML.
 - Tests: `CodeEditorToolbarTest`, `XmlSourceEditorViewToolbarTest`.
 
+### 11. Light and dark mode everywhere
+Every screen and dialog now follows the theme, including after switching between light and dark while the app is open (**View > Theme**). Before, many panels kept hard-coded light colours. For example, ⌘W (*Switch Window*) and every dialog header showed light text on a white-to-grey fade in dark mode.
+
+**Rule for new code: do not hard-code a colour.** Leave it to the look and feel. If a colour is really needed, use the helpers in [`ModernTheme`](soapui/src/main/java/com/eviware/soapui/support/ui/ModernTheme.java):
+
+| Need | Use |
+|---|---|
+| Lines, outlines, grid lines | `ModernTheme.createSeparatorBorder(top, left, bottom, right)` (painted in the current border colour) |
+| Link, hint/placeholder, success, failure, warning, info text | `getLinkColor()`, `getHintColor()`, `getSuccessColor()`, `getFailureColor()`, `getWarningColor()`, `getInfoColor()`: at least 4.5:1 contrast in both themes |
+| Status backgrounds, grouped cards, highlights | `getSuccessBackground()`, `getFailureBackground()`, `getCardBackground()`, `getHighlightBackground()` |
+| A colour kept in a field or a static (renderers, graphs, forms) | `ModernTheme.adaptive(light, dark)` or `ModernTheme.adaptive(ModernTheme::getLinkColor)`: one object that paints the light or dark value, whichever theme is active |
+| Code editors | `ModernTheme.styleCodeEditor` / `styleCodeScrollPane` (the Groovy script editor was white in dark mode) |
+
+What changed:
+- **Dialog headers** ([`DescriptionPanel`](soapui/src/main/java/com/eviware/soapui/support/DescriptionPanel.java)) and **tab strips** (`GradientPanel`) are flat. The fade from hard-coded white is gone.
+- **Progress bars:**
+  - They no longer sit in a light-grey Aqua frame on macOS.
+  - The pass/fail colours are now theme-aware: test case, test suite, project and security test.
+- **Fixed in specific panels:**
+  - Security test step list: a light-grey list with near-white text in dark mode; after a theme switch it also lost its full-width rows.
+  - Add Assertion: in light mode the selected category was white on white. On macOS, row striping painted over the selection in every striped table (property, parameter and assertion tables).
+  - Auth forms: light-grey card backgrounds; the OAuth success and failure fields.
+  - Log level colours.
+  - Load-test graph lines: TPS was black on black.
+  - Interface overview: links and table header.
+  - Resolve dialog.
+  - Form field borders.
+  - The first-run "Stay Tuned" dialog.
+  - Memory indicator and empty-desktop hint: too faint in light mode.
+- **Icons:** 26 legacy icons with an opaque white square background (including the "?" help icon) now have transparent backgrounds.
+- **Theme switch:** it now restyles code editors in every window, not only the main window.
+- **Not covered:** the SwaggerHub import dialog is JavaFX, which stays light. The memory monitor graph is intentionally dark in both themes.
+- **Tests:** `ModernThemeColorsTest`.
+- **Checking it:** a render-and-measure check opened 23 surfaces in dark mode, light mode and after switching both ways, and flagged light patches in dark mode and text below 3:1 contrast. The surfaces were:
+  - Main window and first-run dialog
+  - SOAP, REST and test-step editors
+  - Auth inspector (OAuth 2 and Basic)
+  - Interface, service and resource overviews
+  - Project, test suite, test case, load test, security test and mock service panels
+  - Groovy and Property Transfer steps
+  - Navigator and logs
+  - Switch Window, Add Assertion and Preferences dialogs
+
 ## Build, Run & Verification
 
 ### Maven Commands (Windows)

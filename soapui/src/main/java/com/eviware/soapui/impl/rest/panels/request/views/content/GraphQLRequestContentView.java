@@ -18,7 +18,6 @@ import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
 import javax.swing.text.Document;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Component;
 import java.beans.PropertyChangeListener;
 
@@ -58,7 +57,6 @@ public class GraphQLRequestContentView extends AbstractXmlEditorView<XmlDocument
         JPanel contentPanel = new JPanel(new BorderLayout());
         // a GraphQL query is not JSON; JavaScript highlighting is the closest fit
         contentEditor = SyntaxEditorUtil.createDefaultJavaScriptSyntaxTextArea();
-        contentEditor.setCurrentLineHighlightColor(Color.WHITE);
         SyntaxEditorUtil.setMediaType(contentEditor, graphQLRequest.getMediaType());
         contentEditor.setText(graphQLRequest.getQuery());
         addPropertyExpansionPopup(contentEditor);
@@ -94,7 +92,6 @@ public class GraphQLRequestContentView extends AbstractXmlEditorView<XmlDocument
         innerPanel.add(variablesLabel);
         variablesPanel.add(innerPanel, BorderLayout.NORTH);
         RSyntaxTextArea variablesEditor = SyntaxEditorUtil.createDefaultJsonSyntaxTextArea();
-        variablesEditor.setCurrentLineHighlightColor(Color.WHITE);
         SyntaxEditorUtil.setMediaType(variablesEditor, graphQLRequest.getMediaType());
         variablesEditor.setText(graphQLRequest.getVariables());
         addPropertyExpansionPopup(variablesEditor);

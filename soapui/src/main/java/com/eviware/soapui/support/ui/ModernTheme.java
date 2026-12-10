@@ -269,6 +269,154 @@ public final class ModernTheme {
         }
     }
 
+    // ----------------------------------------------------------------------------------------------------------
+    // Semantic colours for UI the look and feel cannot colour by itself (status text, links, hints, cards).
+    // Call these while painting, rendering or in updateUI(); never keep the result in a field or a static, or the
+    // colour stays on the old theme after the user switches between light and dark.
+    // ----------------------------------------------------------------------------------------------------------
+
+    /** Lines that separate areas: header underlines, list item outlines, grid lines. */
+    public static Color getBorderColor() {
+        return uiColor("Component.borderColor", isDark() ? new Color(78, 80, 82) : new Color(196, 199, 204));
+    }
+
+    /** Hyperlinks: readable on both the dark and the light background. */
+    public static Color getLinkColor() {
+        return isDark() ? new Color(88, 166, 255) : new Color(9, 105, 218);
+    }
+
+    /** Secondary text such as hints, placeholders and descriptions of disabled items. */
+    public static Color getHintColor() {
+        return isDark() ? new Color(140, 143, 148) : new Color(110, 113, 118);
+    }
+
+    /** Passed, valid, connected. Used for text and progress bars. */
+    public static Color getSuccessColor() {
+        return isDark() ? new Color(74, 222, 128) : new Color(21, 128, 61);
+    }
+
+    /** Failed, invalid, error. Used for text and progress bars. */
+    public static Color getFailureColor() {
+        return isDark() ? new Color(248, 113, 113) : new Color(220, 38, 38);
+    }
+
+    /** Warnings. */
+    public static Color getWarningColor() {
+        return isDark() ? new Color(251, 191, 36) : new Color(180, 83, 9);
+    }
+
+    /** Neutral informational accent, for example debug lines in a log. */
+    public static Color getInfoColor() {
+        return isDark() ? new Color(96, 165, 250) : new Color(29, 78, 216);
+    }
+
+    /** Background of a field or row that reports success. */
+    public static Color getSuccessBackground() {
+        return isDark() ? new Color(25, 58, 38) : new Color(220, 252, 231);
+    }
+
+    /** Background of a field or row that reports a failure. */
+    public static Color getFailureBackground() {
+        return isDark() ? new Color(74, 32, 36) : new Color(254, 226, 226);
+    }
+
+    /** Background of a grouped "card" area that sits on the normal panel background. */
+    public static Color getCardBackground() {
+        return isDark() ? new Color(43, 45, 48) : new Color(246, 247, 249);
+    }
+
+    /** Background of a selected or highlighted area that is not a list selection. */
+    public static Color getHighlightBackground() {
+        return isDark() ? new Color(50, 54, 60) : new Color(232, 236, 242);
+    }
+
+    /** Text colour that is readable on the given background. */
+    public static Color getTextColorFor(Color background) {
+        if (background == null) {
+            return uiColor("Label.foreground", getEditorForeground());
+        }
+        double luminance = (0.2126 * background.getRed() + 0.7152 * background.getGreen()
+                + 0.0722 * background.getBlue()) / 255;
+        return luminance < 0.5 ? new Color(223, 225, 229) : new Color(30, 31, 34);
+    }
+
+    /**
+     * A matte border, for example a line under a header, whose colour is looked up each time it is painted, so it
+     * follows the theme. Use instead of BorderFactory.createMatteBorder(..., Color.GRAY).
+     */
+    public static javax.swing.border.Border createSeparatorBorder(int top, int left, int bottom, int right) {
+        return new ThemedLineBorder(top, left, bottom, right);
+    }
+
+    /**
+     * A colour that is looked up each time it is used, for code that keeps colours in fields or statics (renderers,
+     * forms, graphs). Painting asks a Color for its value through getRGB(), so the same object shows the light value in
+     * light mode and the dark value in dark mode, and a theme switch needs no extra work.
+     */
+    public static Color adaptive(Color light, Color dark) {
+        return new AdaptiveColor(() -> isDark() ? dark : light);
+    }
+
+    /** Like {@link #adaptive(Color, Color)} for one of the semantic colours, e.g. {@code adaptive(ModernTheme::getLinkColor)}. */
+    public static Color adaptive(java.util.function.Supplier<Color> source) {
+        return new AdaptiveColor(source);
+    }
+
+    private static final class AdaptiveColor extends Color {
+        private final transient java.util.function.Supplier<Color> source;
+
+        AdaptiveColor(java.util.function.Supplier<Color> source) {
+            super(0, true);
+            this.source = source;
+        }
+
+        @Override
+        public int getRGB() {
+            Color color = source.get();
+            return color == null ? 0 : color.getRGB();
+        }
+
+        @Override
+        public boolean equals(Object obj) {
+            return obj == this;
+        }
+
+        @Override
+        public int hashCode() {
+            return System.identityHashCode(this);
+        }
+    }
+
+    private static Color uiColor(String key, Color fallback) {
+        Color color = UIManager.getColor(key);
+        return color != null ? color : fallback;
+    }
+
+    private static final class ThemedLineBorder extends javax.swing.border.AbstractBorder {
+        private final Insets insets;
+
+        ThemedLineBorder(int top, int left, int bottom, int right) {
+            this.insets = new Insets(top, left, bottom, right);
+        }
+
+        @Override
+        public void paintBorder(Component c, java.awt.Graphics g, int x, int y, int width, int height) {
+            Color old = g.getColor();
+            g.setColor(getBorderColor());
+            g.fillRect(x, y, width, insets.top);
+            g.fillRect(x, y + height - insets.bottom, width, insets.bottom);
+            g.fillRect(x, y, insets.left, height);
+            g.fillRect(x + width - insets.right, y, insets.right, height);
+            g.setColor(old);
+        }
+
+        @Override
+        public Insets getBorderInsets(Component c, Insets target) {
+            target.set(insets.top, insets.left, insets.bottom, insets.right);
+            return target;
+        }
+    }
+
     public static void styleCodeEditor(RSyntaxTextArea editor) {
         if (editor == null) {
             return;

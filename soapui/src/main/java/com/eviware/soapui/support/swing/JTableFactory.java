@@ -55,7 +55,7 @@ public abstract class JTableFactory {
                 @Override
                 public Component prepareRenderer(TableCellRenderer renderer, int row, int column) {
                     Component defaultRenderer = super.prepareRenderer(renderer, row, column);
-                    applyStripesToRenderer(row, defaultRenderer);
+                    applyStripesToRenderer(this, row, defaultRenderer);
                     return defaultRenderer;
                 }
 
@@ -73,7 +73,7 @@ public abstract class JTableFactory {
                 @Override
                 public Component prepareRenderer(TableCellRenderer renderer, int row, int column) {
                     Component defaultRenderer = super.prepareRenderer(renderer, row, column);
-                    applyStripesToRenderer(row, defaultRenderer);
+                    applyStripesToRenderer(this, row, defaultRenderer);
                     return defaultRenderer;
                 }
 
@@ -91,6 +91,17 @@ public abstract class JTableFactory {
     public static void setGridAttributes(JTable stripedTable) {
         stripedTable.setShowGrid(false);
         stripedTable.setIntercellSpacing(new Dimension(0, 0));
+    }
+
+    /**
+     * Stripes a row unless it is selected: striping a selected row painted over the selection highlight, so the
+     * selected row looked unselected (and white text on white in light mode).
+     */
+    public static void applyStripesToRenderer(JTable table, int row, Component defaultRenderer) {
+        if (table != null && table.isRowSelected(row)) {
+            return;
+        }
+        applyStripesToRenderer(row, defaultRenderer);
     }
 
     public static void applyStripesToRenderer(int row, Component defaultRenderer) {

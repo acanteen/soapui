@@ -16,6 +16,8 @@
 
 package com.eviware.soapui.security.panels;
 
+import com.eviware.soapui.support.ui.ModernTheme;
+
 import com.eviware.soapui.SoapUI;
 import com.eviware.soapui.analytics.Analytics;
 import com.eviware.soapui.analytics.SoapUIActions;
@@ -224,7 +226,7 @@ public class SecurityTestDesktopPanel extends KeySensitiveModelItemDesktopPanel<
         progressBar.setString("");
         progressBar.setIndeterminate(false);
 
-        progressBar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 1, Color.LIGHT_GRAY));
+        progressBar.setBorder(ModernTheme.createSeparatorBorder(0, 0, 1, 1));
 
         progressPanel.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
         progressPanel.add(progressBar);
@@ -236,7 +238,7 @@ public class SecurityTestDesktopPanel extends KeySensitiveModelItemDesktopPanel<
         cntLabel.setPreferredSize(new Dimension(50, 18));
         cntLabel.setHorizontalTextPosition(SwingConstants.CENTER);
         cntLabel.setHorizontalAlignment(SwingConstants.CENTER);
-        cntLabel.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY));
+        cntLabel.setBorder(ModernTheme.createSeparatorBorder(1, 1, 1, 1));
 
         progressPanel.add(cntLabel, BorderLayout.EAST);
 

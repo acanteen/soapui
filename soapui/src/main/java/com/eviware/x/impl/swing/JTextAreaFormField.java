@@ -16,6 +16,8 @@
 
 package com.eviware.x.impl.swing;
 
+import com.eviware.soapui.support.ui.ModernTheme;
+
 import com.eviware.soapui.support.components.JUndoableTextArea;
 import com.eviware.x.form.XFormTextField;
 
@@ -23,7 +25,6 @@ import javax.swing.BorderFactory;
 import javax.swing.JComponent;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
-import java.awt.Color;
 
 public class JTextAreaFormField extends AbstractSwingXFormField<JComponent> implements XFormTextField {
     private JScrollPane scrollPane;
@@ -39,11 +40,11 @@ public class JTextAreaFormField extends AbstractSwingXFormField<JComponent> impl
 
         if (required) {
             getComponent().setBorder(
-                    BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(Color.RED),
+                    BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(ModernTheme.adaptive(ModernTheme::getFailureColor)),
                             BorderFactory.createEmptyBorder(2, 2, 2, 2)));
         } else {
             getComponent().setBorder(
-                    BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(Color.GRAY),
+                    BorderFactory.createCompoundBorder(ModernTheme.createSeparatorBorder(1, 1, 1, 1),
                             BorderFactory.createEmptyBorder(2, 2, 2, 2)));
         }
     }

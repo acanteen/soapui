@@ -16,6 +16,8 @@
 
 package com.eviware.soapui.security.log;
 
+import com.eviware.soapui.support.ui.ModernTheme;
+
 import com.eviware.soapui.impl.wsdl.support.HelpUrls;
 import com.eviware.soapui.impl.wsdl.testcase.TestCaseLogItem;
 import com.eviware.soapui.model.security.SecurityScan;
@@ -375,8 +377,8 @@ public class JSecurityTestRunLog extends JPanel {
             normalFont = getFont();
 
             hyperlinkLabel.setOpaque(true);
-            hyperlinkLabel.setForeground(Color.BLUE.darker().darker().darker());
-            hyperlinkLabel.setUnderlineColor(Color.GRAY);
+            hyperlinkLabel.setForeground(ModernTheme.adaptive(ModernTheme::getLinkColor));
+            hyperlinkLabel.setUnderlineColor(ModernTheme.adaptive(ModernTheme::getHintColor));
             hyperlinkLabel.setBorder(BorderFactory.createEmptyBorder(0, 4, 3, 3));
         }
 
@@ -420,7 +422,7 @@ public class JSecurityTestRunLog extends JPanel {
                     // !getText().startsWith( " ->" ) )
                     // if( result.getStatus() != SecurityStatus.INITIALIZED )
                     // {
-                    hyperlinkLabel.setUnderlineColor(Color.GRAY);
+                    hyperlinkLabel.setUnderlineColor(ModernTheme.adaptive(ModernTheme::getHintColor));
                     setStatusIcon(result);
 
                     // }
@@ -430,7 +432,7 @@ public class JSecurityTestRunLog extends JPanel {
                     hyperlinkLabel.setBackground(getBackground());
                     hyperlinkLabel.setEnabled(list.isEnabled());
                     hyperlinkLabel.setBorder(BorderFactory.createEmptyBorder(0, 4, 3, 3));
-                    hyperlinkLabel.setUnderlineColor(Color.GRAY);
+                    hyperlinkLabel.setUnderlineColor(ModernTheme.adaptive(ModernTheme::getHintColor));
                     setStatusIcon(securitytestStepresult);
 
                 }

@@ -1,5 +1,7 @@
 package com.eviware.soapui.support.editor.inspectors.auth;
 
+import com.eviware.soapui.support.ui.ModernTheme;
+
 import com.eviware.soapui.SoapUI;
 import com.eviware.soapui.config.AccessTokenStatusConfig;
 import com.eviware.soapui.impl.rest.OAuth1Profile;
@@ -22,7 +24,7 @@ import java.awt.Color;
 
 public class OAuth1GetTokenForm implements OAuth1TokenStatusChangeListener {
     protected static final String GET_ACCESS_TOKEN_FORM_LAYOUT = "7dlu:none,left:pref,10dlu,left:pref,10dlu,left:MAX(112dlu;pref),7dlu";
-    protected static final Color CARD_BORDER_COLOR = new Color(121, 121, 121);
+    protected static final Color CARD_BORDER_COLOR = ModernTheme.adaptive(ModernTheme::getBorderColor);
     static final ImageIcon DEFAULT_ICON = null;
     private static final MessageSupport messages = MessageSupport.getMessages(OAuth1GetTokenForm.class);
     public static final String CONSUMER_KEY_TITLE = messages.get("OAuth1GetTokenForm.ConsumerKey.Title");

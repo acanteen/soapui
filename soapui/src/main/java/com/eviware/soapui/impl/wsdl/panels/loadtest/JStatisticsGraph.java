@@ -16,6 +16,8 @@
 
 package com.eviware.soapui.impl.wsdl.panels.loadtest;
 
+import com.eviware.soapui.support.ui.ModernTheme;
+
 import com.eviware.soapui.impl.wsdl.loadtest.WsdlLoadTest;
 import com.eviware.soapui.impl.wsdl.loadtest.data.LoadTestStatistics;
 import com.eviware.soapui.impl.wsdl.loadtest.data.LoadTestStatistics.Statistic;
@@ -49,11 +51,11 @@ import java.awt.image.BufferedImage;
  */
 
 public class JStatisticsGraph extends JComponent implements Scrollable {
-    private static final Color THREADCOUNT_COLOR = Color.GREEN.darker();
-    private static final Color AVERAGE_COLOR = Color.BLUE;
-    private static final Color ERRORS_COLOR = Color.RED.darker();
-    private static final Color TPS_COLOR = Color.BLACK;
-    private static final Color BPS_COLOR = Color.ORANGE;
+    private static final Color THREADCOUNT_COLOR = ModernTheme.adaptive(new Color(0, 150, 0), new Color(74, 222, 128));
+    private static final Color AVERAGE_COLOR = ModernTheme.adaptive(new Color(37, 99, 235), new Color(96, 165, 250));
+    private static final Color ERRORS_COLOR = ModernTheme.adaptive(new Color(178, 0, 0), new Color(248, 113, 113));
+    private static final Color TPS_COLOR = ModernTheme.adaptive(Color.BLACK, new Color(223, 225, 229));
+    private static final Color BPS_COLOR = ModernTheme.adaptive(new Color(217, 119, 6), new Color(251, 191, 36));
     private static final Color LAST_COLOR = Color.MAGENTA.brighter();
 
     private static final int SCROLL_AHEAD = 50;

@@ -22,9 +22,10 @@ import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.UIManager;
+import com.eviware.soapui.support.ui.ModernTheme;
+
 import java.awt.BorderLayout;
-import java.awt.Color;
+import java.awt.Font;
 
 public class DescriptionPanel extends GradientPanel {
     private JLabel titleLabel;
@@ -32,10 +33,11 @@ public class DescriptionPanel extends GradientPanel {
 
     public DescriptionPanel(String title, String description, ImageIcon icon) {
         super(new BorderLayout());
-        setBackground(UIManager.getColor("control"));
-        setForeground(Color.WHITE);
-        setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.DARK_GRAY),
-                BorderFactory.createEmptyBorder(10, 10, 10, 10)));
+        // A flat header in the normal panel colour with a themed line underneath: the old white-to-grey gradient
+        // left light text on a white background in dark mode.
+        setOpaque(true);
+        setBorder(BorderFactory.createCompoundBorder(ModernTheme.createSeparatorBorder(0, 0, 1, 0),
+                BorderFactory.createEmptyBorder(10, 12, 10, 12)));
 
         descriptionLabel = new JLabel();
         setDescription(description);
@@ -45,8 +47,15 @@ public class DescriptionPanel extends GradientPanel {
         innerPanel.setOpaque(false);
 
         if (title != null) {
-            descriptionLabel.setBorder(BorderFactory.createEmptyBorder(5, 5, 0, 0));
-            titleLabel = new JLabel("<html><div style=\"font-size: 9px\"><b>" + title + "</b></div></html>");
+            descriptionLabel.setBorder(BorderFactory.createEmptyBorder(3, 0, 0, 0));
+            titleLabel = new JLabel() {
+                @Override
+                public void updateUI() {
+                    super.updateUI();
+                    setFont(getFont().deriveFont(Font.BOLD));
+                }
+            };
+            setTitle(title);
             innerPanel.add(titleLabel, BorderLayout.NORTH);
         }
         add(innerPanel, BorderLayout.CENTER);
@@ -59,10 +68,10 @@ public class DescriptionPanel extends GradientPanel {
     }
 
     public void setTitle(String title) {
-        titleLabel.setText("<html><div style=\"font-size: 9px\"><b>" + title + "</b></div></html>");
+        titleLabel.setText(title);
     }
 
     public void setDescription(String description) {
-        descriptionLabel.setText("<html><div style=\"font-size: 9px\">" + description + "</div></html>");
+        descriptionLabel.setText("<html>" + description + "</html>");
     }
 }

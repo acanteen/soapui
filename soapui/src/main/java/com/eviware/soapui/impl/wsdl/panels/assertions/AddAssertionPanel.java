@@ -16,6 +16,8 @@
 
 package com.eviware.soapui.impl.wsdl.panels.assertions;
 
+import com.eviware.soapui.support.ui.ModernTheme;
+
 import com.eviware.soapui.SoapUI;
 import com.eviware.soapui.analytics.SoapUIActions;
 import com.eviware.soapui.impl.support.actions.ShowOnlineHelpAction;
@@ -187,7 +189,7 @@ public class AddAssertionPanel extends SimpleDialog {
         assertionsTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         assertionsTable.getSelectionModel().addListSelectionListener(selectionListener);
         assertionsTable.setEditable(false);
-        assertionsTable.setGridColor(Color.BLACK);
+        assertionsTable.setGridColor(ModernTheme.adaptive(ModernTheme::getBorderColor));
         assertionsTable.addMouseListener(mouseAdapter);
 
         assertionsTable.getColumnModel().getColumn(0).setCellRenderer(assertionEntryRenderer);
@@ -202,7 +204,7 @@ public class AddAssertionPanel extends SimpleDialog {
         categoriesListTable = new CategoriesListTable(categoriesTableModel);
         categoriesListTable.setTableHeader(null);
         categoriesListTable.setEditable(false);
-        categoriesListTable.setGridColor(Color.BLACK);
+        categoriesListTable.setGridColor(ModernTheme.adaptive(ModernTheme::getBorderColor));
         categoriesListTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         categoriesListTable.getSelectionModel().setSelectionInterval(0, 0);
         renderAssertions();
@@ -428,9 +430,9 @@ public class AddAssertionPanel extends SimpleDialog {
             disabledInfo = new JLabel("Not applicable with selected Source and Property");
             descText.setFont(disabledInfo.getFont());
             if (disable) {
-                label.setForeground(Color.LIGHT_GRAY);
-                descText.setForeground(Color.LIGHT_GRAY);
-                disabledInfo.setForeground(Color.LIGHT_GRAY);
+                label.setForeground(ModernTheme.getHintColor());
+                descText.setForeground(ModernTheme.getHintColor());
+                disabledInfo.setForeground(ModernTheme.getHintColor());
             }
             SimpleForm form = new SimpleForm();
             form.addComponent(label);
@@ -450,7 +452,9 @@ public class AddAssertionPanel extends SimpleDialog {
             Color bg = isSelected ? table.getSelectionBackground() : table.getBackground();
             Color fg = isSelected ? table.getSelectionForeground() : table.getForeground();
             descText.setBackground(bg);
-            descText.setForeground(fg);
+            descText.setForeground(disable && !isSelected ? ModernTheme.getHintColor() : fg);
+            // the form panel is transparent by default, which hid the selection highlight
+            form.getPanel().setOpaque(true);
             form.getPanel().setBackground(bg);
             return form.getPanel();
         }
@@ -491,9 +495,11 @@ public class AddAssertionPanel extends SimpleDialog {
             form.addComponent(label);
             label.setFont(boldFont);
             if (disabled || !((CategoriesListTable) table).isSelectable(row)) {
-                label.setForeground(Color.GRAY);
+                label.setForeground(ModernTheme.getHintColor());
             }
             Color bg = isSelected ? table.getSelectionBackground() : table.getBackground();
+            // the form panel is transparent by default: without this the selected category was white on white
+            form.getPanel().setOpaque(true);
             form.getPanel().setBackground(bg);
             if (isSelected) {
                 label.setForeground(table.getSelectionForeground());

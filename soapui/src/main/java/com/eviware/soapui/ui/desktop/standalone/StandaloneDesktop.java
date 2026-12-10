@@ -15,6 +15,8 @@
 
 package com.eviware.soapui.ui.desktop.standalone;
 
+import com.eviware.soapui.support.ui.ModernTheme;
+
 import com.eviware.soapui.SoapUI;
 import com.eviware.soapui.model.ModelItem;
 import com.eviware.soapui.model.PanelBuilder;
@@ -108,7 +110,8 @@ public class StandaloneDesktop extends AbstractSoapUIDesktop {
         JPanel emptyPanel = new JPanel(new BorderLayout());
         JLabel emptyLabel = new JLabel("Select a project, API, or request from the Navigator to begin", SwingConstants.CENTER);
         emptyLabel.setFont(emptyLabel.getFont().deriveFont(Font.PLAIN, 14f));
-        emptyLabel.setEnabled(false);
+        // secondary text rather than a disabled label: the disabled grey is too faint on the light background
+        emptyLabel.setForeground(ModernTheme.adaptive(ModernTheme::getHintColor));
         emptyPanel.add(emptyLabel, BorderLayout.CENTER);
 
         tabbedPane = new JTabbedPane(JTabbedPane.TOP, JTabbedPane.SCROLL_TAB_LAYOUT);

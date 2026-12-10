@@ -16,6 +16,8 @@
 
 package com.eviware.soapui.impl.wsdl.actions.project;
 
+import com.eviware.soapui.support.ui.ModernTheme;
+
 import com.eviware.soapui.impl.support.actions.ShowOnlineHelpAction;
 import com.eviware.soapui.support.HelpActionMarker;
 import com.eviware.soapui.support.Tools;
@@ -30,7 +32,6 @@ import javax.swing.BorderFactory;
 import javax.swing.JDialog;
 import javax.swing.KeyStroke;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Component;
 import java.awt.event.ActionEvent;
 
@@ -66,10 +67,8 @@ public abstract class SimpleDialog extends JDialog {
         getContentPane().add(buildContent(), BorderLayout.CENTER);
 
         buttons
-                .setBorder(BorderFactory.createCompoundBorder(BorderFactory.createCompoundBorder(
-                        BorderFactory.createMatteBorder(1, 0, 0, 0, Color.GRAY),
-                        BorderFactory.createMatteBorder(1, 0, 0, 0, Color.WHITE)), BorderFactory.createEmptyBorder(3, 5,
-                        3, 5)));
+                .setBorder(BorderFactory.createCompoundBorder(ModernTheme.createSeparatorBorder(1, 0, 0, 0),
+                        BorderFactory.createEmptyBorder(3, 5, 3, 5)));
 
         getContentPane().add(buttons, BorderLayout.SOUTH);
         modifyButtons();

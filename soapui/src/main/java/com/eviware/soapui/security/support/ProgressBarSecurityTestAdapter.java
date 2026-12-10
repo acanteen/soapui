@@ -44,9 +44,18 @@ public class ProgressBarSecurityTestAdapter {
     private final SecurityTest securityTest;
     private InternalTestRunListener internalTestRunListener;
     private JLabel counterLabel;
-    private static final Color OK_COLOR = new Color(0, 204, 102);
-    private static final Color FAILED_COLOR = new Color(255, 102, 0);
-    private static final Color UNKNOWN_COLOR = new Color(240, 240, 240);
+    // the alert counter is a white-on-red badge in both themes, like the log badge
+    private static final Color ALERT_BADGE_COLOR = new Color(220, 53, 69);
+    // resolved on use so the bar follows the light/dark theme
+    private static Color okColor() {
+        return com.eviware.soapui.support.ui.ModernTheme.getSuccessColor();
+    }
+    private static Color failedColor() {
+        return com.eviware.soapui.support.ui.ModernTheme.getFailureColor();
+    }
+    private static Color unknownColor() {
+        return javax.swing.UIManager.getColor("ProgressBar.background");
+    }
 
     private static final String STATE_RUN = "In progress";
     private static final String STATE_DONE = "Done";
@@ -58,7 +67,7 @@ public class ProgressBarSecurityTestAdapter {
         this.progressBar = progressBar;
         this.securityTest = securityTest;
 
-        progressBar.setBackground(UNKNOWN_COLOR);
+        progressBar.setBackground(unknownColor());
         internalTestRunListener = new InternalTestRunListener();
         securityTest.addSecurityTestRunListener(internalTestRunListener);
         cntLabel.setOpaque(true);
@@ -85,7 +94,7 @@ public class ProgressBarSecurityTestAdapter {
                 }
             }
             progressBar.getModel().setMaximum(maximum);
-            progressBar.setForeground(OK_COLOR);
+            progressBar.setForeground(okColor());
             progressBar.setBackground(javax.swing.UIManager.getColor("ProgressBar.background"));
             progressBar.setValue(0);
             counterLabel.setOpaque(false);
@@ -117,12 +126,12 @@ public class ProgressBarSecurityTestAdapter {
 
             if (securityCheckResult.getStatus() == ResultStatus.CANCELED
                     && securityCheckResult.isHasRequestsWithWarnings()) {
-                progressBar.setForeground(FAILED_COLOR);
+                progressBar.setForeground(failedColor());
             } else if (securityCheckResult.getStatus() == ResultStatus.FAILED) {
-                progressBar.setForeground(FAILED_COLOR);
+                progressBar.setForeground(failedColor());
             } else if (securityCheckResult.getStatus() == ResultStatus.OK) {
-                if (!progressBar.getForeground().equals(FAILED_COLOR)) {
-                    progressBar.setForeground(OK_COLOR);
+                if (!progressBar.getForeground().equals(failedColor())) {
+                    progressBar.setForeground(okColor());
                 }
             }
 
@@ -144,10 +153,10 @@ public class ProgressBarSecurityTestAdapter {
 
         public void afterRun(TestCaseRunner testRunner, SecurityTestRunContext runContext) {
             if (testRunner.getStatus() == Status.FAILED) {
-                progressBar.setForeground(FAILED_COLOR);
+                progressBar.setForeground(failedColor());
             } else if (testRunner.getStatus() == Status.FINISHED) {
-                if (!progressBar.getForeground().equals(FAILED_COLOR)) {
-                    progressBar.setForeground(OK_COLOR);
+                if (!progressBar.getForeground().equals(failedColor())) {
+                    progressBar.setForeground(okColor());
                 }
             }
 
@@ -158,7 +167,7 @@ public class ProgressBarSecurityTestAdapter {
             if (!progressBar.getString().equals(STATE_CANCEL)) {
                 progressBar.setString(STATE_DONE);
             }
-            progressBar.setBackground(UNKNOWN_COLOR);
+            progressBar.setBackground(unknownColor());
             // progressBar.setValue( progressBar.getMaximum() );
         }
 
@@ -167,10 +176,10 @@ public class ProgressBarSecurityTestAdapter {
                                              SecurityScanRequestResult securityCheckReqResult) {
             if (securityCheckReqResult.getStatus() == ResultStatus.FAILED) {
                 counterLabel.setOpaque(true);
-                counterLabel.setBackground(FAILED_COLOR);
+                counterLabel.setBackground(ALERT_BADGE_COLOR);
                 alertsCounter++;
                 counterLabel.setText(" " + alertsCounter + " ");
-                progressBar.setForeground(FAILED_COLOR);
+                progressBar.setForeground(failedColor());
             } else if (securityCheckReqResult.getStatus() == ResultStatus.CANCELED) {
                 progressBar.setString(STATE_CANCEL);
             }

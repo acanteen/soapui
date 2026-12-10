@@ -16,6 +16,8 @@
 
 package com.eviware.soapui.security.ui;
 
+import com.eviware.soapui.support.ui.ModernTheme;
+
 import com.eviware.soapui.config.MaliciousAttachmentConfig;
 import com.eviware.soapui.config.MaliciousAttachmentElementConfig;
 import com.eviware.soapui.config.MaliciousAttachmentSecurityScanConfig;
@@ -65,7 +67,6 @@ import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 import javax.swing.table.TableCellEditor;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.event.ActionEvent;
 import java.io.File;
@@ -169,7 +170,7 @@ public class MaliciousAttachmentMutationsPanel {
             }
         });
 
-        panel.setBorder(BorderFactory.createLineBorder(new Color(0), 1));
+        panel.setBorder(ModernTheme.createSeparatorBorder(1, 1, 1, 1));
 
         return panel;
     }
@@ -204,7 +205,7 @@ public class MaliciousAttachmentMutationsPanel {
             }
         });
 
-        panel.setBorder(BorderFactory.createLineBorder(new Color(0), 1));
+        panel.setBorder(ModernTheme.createSeparatorBorder(1, 1, 1, 1));
 
         return panel;
     }

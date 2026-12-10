@@ -15,14 +15,14 @@
  */
 package com.eviware.soapui.support.components;
 
+import com.eviware.soapui.support.ui.ModernTheme;
+
 import com.formdev.flatlaf.FlatClientProperties;
 
 import javax.swing.BorderFactory;
 import javax.swing.JLabel;
 import javax.swing.SwingConstants;
 import javax.swing.Timer;
-import javax.swing.UIManager;
-import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.event.HierarchyEvent;
 import java.awt.event.MouseAdapter;
@@ -85,11 +85,11 @@ public class MemoryIndicator extends JLabel {
                 clickAction == null ? "" : ". Click to open the memory log."));
 
         if (ratio >= 0.9) {
-            setForeground(new Color(220, 53, 69));
+            setForeground(ModernTheme.getFailureColor());
         } else if (ratio >= 0.75) {
-            setForeground(new Color(230, 145, 30));
+            setForeground(ModernTheme.getWarningColor());
         } else {
-            setForeground(UIManager.getColor("Label.disabledForeground"));
+            setForeground(ModernTheme.getHintColor());
         }
     }
 
