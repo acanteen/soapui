@@ -24,6 +24,7 @@ import com.formdev.flatlaf.themes.FlatMacDarkLaf;
 import com.formdev.flatlaf.themes.FlatMacLightLaf;
 import org.fife.ui.rsyntaxtextarea.LargeDocumentSyntaxView;
 import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
+import org.fife.ui.rsyntaxtextarea.Style;
 import org.fife.ui.rsyntaxtextarea.SyntaxScheme;
 import org.fife.ui.rsyntaxtextarea.TokenTypes;
 import org.fife.ui.rtextarea.Gutter;
@@ -278,43 +279,95 @@ public final class ModernTheme {
         editor.setAntiAliasingEnabled(true);
         editor.setBorder(BorderFactory.createEmptyBorder(4, 6, 4, 6));
 
-        SyntaxScheme scheme = editor.getSyntaxScheme();
-        if (isDark()) {
-            Color bg = new Color(30, 31, 34);
-            Color fg = new Color(223, 225, 229);
-            editor.setBackground(bg);
-            editor.setForeground(fg);
-            editor.setCaretColor(fg);
-            editor.setCurrentLineHighlightColor(new Color(43, 45, 48));
-            editor.setSelectionColor(new Color(33, 66, 131));
-            editor.setMatchedBracketBGColor(new Color(59, 81, 77));
-            editor.setMatchedBracketBorderColor(new Color(100, 140, 130));
+        boolean dark = isDark();
+        Color fg = dark ? new Color(223, 225, 229) : new Color(30, 31, 34);
+        editor.setBackground(dark ? new Color(30, 31, 34) : Color.WHITE);
+        editor.setForeground(fg);
+        editor.setCaretColor(fg);
+        editor.setCurrentLineHighlightColor(dark ? new Color(43, 45, 48) : new Color(245, 247, 250));
+        editor.setSelectionColor(dark ? new Color(33, 66, 131) : new Color(212, 226, 255));
+        editor.setMatchedBracketBGColor(dark ? new Color(59, 81, 77) : new Color(219, 234, 254));
+        editor.setMatchedBracketBorderColor(dark ? new Color(100, 140, 130) : new Color(147, 197, 253));
 
-            if (scheme != null) {
-                scheme.getStyle(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE).foreground = new Color(106, 171, 115);
-                scheme.getStyle(TokenTypes.LITERAL_CHAR).foreground = new Color(106, 171, 115);
-                scheme.getStyle(TokenTypes.LITERAL_NUMBER_DECIMAL_INT).foreground = new Color(42, 172, 184);
-                scheme.getStyle(TokenTypes.LITERAL_NUMBER_FLOAT).foreground = new Color(42, 172, 184);
-                scheme.getStyle(TokenTypes.LITERAL_BOOLEAN).foreground = new Color(207, 142, 109);
-                scheme.getStyle(TokenTypes.RESERVED_WORD).foreground = new Color(207, 142, 109);
-                scheme.getStyle(TokenTypes.MARKUP_TAG_NAME).foreground = new Color(213, 183, 120);
-                scheme.getStyle(TokenTypes.MARKUP_TAG_ATTRIBUTE).foreground = new Color(186, 186, 186);
-                scheme.getStyle(TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE).foreground = new Color(106, 171, 115);
-                scheme.getStyle(TokenTypes.SEPARATOR).foreground = new Color(188, 190, 196);
-                scheme.getStyle(TokenTypes.IDENTIFIER).foreground = new Color(199, 125, 187);
-                scheme.getStyle(TokenTypes.COMMENT_EOL).foreground = new Color(122, 126, 133);
-                scheme.getStyle(TokenTypes.COMMENT_MULTILINE).foreground = new Color(122, 126, 133);
+        SyntaxScheme scheme = editor.getSyntaxScheme();
+        if (scheme != null) {
+            // every token gets a colour in both palettes, so switching themes never leaves the other theme's colours
+            Object[][] palette = dark ? DARK_SYNTAX_PALETTE : LIGHT_SYNTAX_PALETTE;
+            for (Object[] entry : palette) {
+                Style style = scheme.getStyle((Integer) entry[0]);
+                if (style != null) {
+                    style.foreground = (Color) entry[1];
+                }
             }
-        } else {
-            Color bg = Color.WHITE;
-            Color fg = new Color(30, 31, 34);
-            editor.setBackground(bg);
-            editor.setForeground(fg);
-            editor.setCaretColor(fg);
-            editor.setCurrentLineHighlightColor(new Color(245, 247, 250));
-            editor.setSelectionColor(new Color(212, 226, 255));
+            editor.setSyntaxScheme(scheme);
         }
     }
+
+    private static final Color DARK_STRING = new Color(106, 171, 115);
+    private static final Color DARK_NUMBER = new Color(42, 172, 184);
+    private static final Color DARK_KEYWORD = new Color(207, 142, 109);
+    private static final Color DARK_PUNCTUATION = new Color(188, 190, 196);
+    private static final Color DARK_COMMENT = new Color(122, 126, 133);
+
+    private static final Object[][] DARK_SYNTAX_PALETTE = {
+            {TokenTypes.LITERAL_STRING_DOUBLE_QUOTE, DARK_STRING},
+            {TokenTypes.LITERAL_CHAR, DARK_STRING},
+            {TokenTypes.LITERAL_NUMBER_DECIMAL_INT, DARK_NUMBER},
+            {TokenTypes.LITERAL_NUMBER_FLOAT, DARK_NUMBER},
+            {TokenTypes.LITERAL_NUMBER_HEXADECIMAL, DARK_NUMBER},
+            {TokenTypes.LITERAL_BOOLEAN, DARK_KEYWORD},
+            {TokenTypes.RESERVED_WORD, DARK_KEYWORD},
+            {TokenTypes.RESERVED_WORD_2, DARK_KEYWORD},
+            {TokenTypes.SEPARATOR, DARK_PUNCTUATION},
+            {TokenTypes.OPERATOR, DARK_PUNCTUATION},
+            {TokenTypes.IDENTIFIER, new Color(199, 125, 187)},
+            {TokenTypes.COMMENT_EOL, DARK_COMMENT},
+            {TokenTypes.COMMENT_MULTILINE, DARK_COMMENT},
+            {TokenTypes.MARKUP_TAG_NAME, new Color(213, 183, 120)},
+            {TokenTypes.MARKUP_TAG_DELIMITER, new Color(150, 155, 163)},
+            {TokenTypes.MARKUP_TAG_ATTRIBUTE, new Color(186, 186, 186)},
+            {TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE, DARK_STRING},
+            {TokenTypes.MARKUP_COMMENT, DARK_COMMENT},
+            {TokenTypes.MARKUP_CDATA, new Color(223, 225, 229)},
+            {TokenTypes.MARKUP_CDATA_DELIMITER, DARK_COMMENT},
+            {TokenTypes.MARKUP_PROCESSING_INSTRUCTION, DARK_COMMENT},
+            {TokenTypes.MARKUP_DTD, DARK_COMMENT},
+            {TokenTypes.MARKUP_ENTITY_REFERENCE, DARK_KEYWORD},
+    };
+
+    // Light palette modelled on IntelliJ's light theme; every colour is readable on white (contrast 4.5:1 or more)
+    private static final Color LIGHT_STRING = new Color(6, 125, 23);
+    private static final Color LIGHT_NUMBER = new Color(23, 80, 235);
+    private static final Color LIGHT_KEYWORD = new Color(0, 51, 179);
+    private static final Color LIGHT_PUNCTUATION = new Color(90, 96, 104);
+    private static final Color LIGHT_COMMENT = new Color(115, 115, 115);
+
+    private static final Object[][] LIGHT_SYNTAX_PALETTE = {
+            {TokenTypes.LITERAL_STRING_DOUBLE_QUOTE, LIGHT_STRING},
+            {TokenTypes.LITERAL_CHAR, LIGHT_STRING},
+            {TokenTypes.LITERAL_NUMBER_DECIMAL_INT, LIGHT_NUMBER},
+            {TokenTypes.LITERAL_NUMBER_FLOAT, LIGHT_NUMBER},
+            {TokenTypes.LITERAL_NUMBER_HEXADECIMAL, LIGHT_NUMBER},
+            {TokenTypes.LITERAL_BOOLEAN, LIGHT_KEYWORD},
+            {TokenTypes.RESERVED_WORD, LIGHT_KEYWORD},
+            {TokenTypes.RESERVED_WORD_2, LIGHT_KEYWORD},
+            {TokenTypes.SEPARATOR, LIGHT_PUNCTUATION},
+            {TokenTypes.OPERATOR, LIGHT_PUNCTUATION},
+            // the JSON highlighter reports commas as identifiers: keep them with the other punctuation
+            {TokenTypes.IDENTIFIER, LIGHT_PUNCTUATION},
+            {TokenTypes.COMMENT_EOL, LIGHT_COMMENT},
+            {TokenTypes.COMMENT_MULTILINE, LIGHT_COMMENT},
+            {TokenTypes.MARKUP_TAG_NAME, LIGHT_KEYWORD},
+            {TokenTypes.MARKUP_TAG_DELIMITER, LIGHT_PUNCTUATION},
+            {TokenTypes.MARKUP_TAG_ATTRIBUTE, new Color(135, 16, 148)},
+            {TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE, LIGHT_STRING},
+            {TokenTypes.MARKUP_COMMENT, LIGHT_COMMENT},
+            {TokenTypes.MARKUP_CDATA, new Color(30, 31, 34)},
+            {TokenTypes.MARKUP_CDATA_DELIMITER, LIGHT_COMMENT},
+            {TokenTypes.MARKUP_PROCESSING_INSTRUCTION, LIGHT_COMMENT},
+            {TokenTypes.MARKUP_DTD, LIGHT_COMMENT},
+            {TokenTypes.MARKUP_ENTITY_REFERENCE, LIGHT_KEYWORD},
+    };
 
     public static void styleCodeScrollPane(RTextScrollPane scrollPane) {
         if (scrollPane == null) {
