@@ -621,9 +621,23 @@ public class XmlSourceEditorView<T extends ModelItem> extends AbstractXmlEditorV
                 editArea.setText(contentAsString);
                 editArea.setCaretPosition(caretPosition < contentAsString.length() ? caretPosition : 0);
             }
+            if (readOnly) {
+                // nothing to undo in a response; the undo history would keep every previous response alive
+                editArea.discardAllEdits();
+            }
 
             updating = false;
         }
+    }
+
+    @Override
+    protected void prepareDocumentContent() {
+        DocumentContent raw = getDocument().getDocumentContent(EditorDocument.Format.RAW);
+        if (readOnly && seemsToBeJsonContentType(raw.getContentType())) {
+            // documentUpdated() does not show JSON responses as XML, so don't convert them
+            return;
+        }
+        super.prepareDocumentContent();
     }
 
     public boolean saveDocument(boolean validate) {

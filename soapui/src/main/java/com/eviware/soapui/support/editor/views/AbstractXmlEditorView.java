@@ -38,7 +38,7 @@ import java.util.Set;
 
 public abstract class AbstractXmlEditorView<T extends XmlDocument> implements XmlEditorView<T>, PropertyChangeListener {
     private String title;
-    private boolean isActive;
+    private volatile boolean isActive;
     private PropertyChangeSupport propertyChangeSupport = new PropertyChangeSupport(this);
     private T xmlDocument;
     private boolean editorDocumentChanged;
@@ -149,12 +149,16 @@ public abstract class AbstractXmlEditorView<T extends XmlDocument> implements Xm
                 // Documents change on submit and test-runner threads, but documentUpdated() updates Swing
                 // components, so hop to the EDT. Changes that arrive before the update runs are coalesced:
                 // documentUpdated() always reads the latest content.
-                // Read the content on this thread first: for responses this does the (cached) pretty-printing,
-                // which would otherwise run on the EDT.
-                try {
-                    xmlDocument.getDocumentContent(EditorDocument.Format.XML).getContentAsString();
-                } catch (RuntimeException e) {
-                    // The EDT update reads the content again and handles the problem there
+                // If this view is showing, prepare the content on this thread first: for responses this does the
+                // (cached) pretty-printing, which would otherwise run on the EDT. Hidden views are updated when
+                // they are shown, so preparing content for them would only waste time (for a JSON response the
+                // XML form is a full JSON-to-XML conversion).
+                if (isActive()) {
+                    try {
+                        prepareDocumentContent();
+                    } catch (RuntimeException e) {
+                        // The EDT update reads the content again and handles the problem there
+                    }
                 }
                 if (!edtUpdatePending) {
                     edtUpdatePending = true;
@@ -169,6 +173,14 @@ public abstract class AbstractXmlEditorView<T extends XmlDocument> implements Xm
             }
             onDocumentChanged();
         }
+    }
+
+    /**
+     * Called on the thread that changed the document, before the view is updated on the EDT, so that expensive
+     * content preparation (formatting, conversion) happens off the EDT. Only called while the view is active.
+     */
+    protected void prepareDocumentContent() {
+        xmlDocument.getDocumentContent(EditorDocument.Format.XML).getContentAsString();
     }
 
     private void onDocumentChanged() {

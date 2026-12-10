@@ -136,6 +136,30 @@ Measured on the 34 MB request in `Malibu-RPQ-Suite`, typing a query one characte
 
 Next / previous match: under 5 ms. Tests: [`TextSearchTest`](soapui/src/test/java/com/eviware/soapui/support/components/TextSearchTest.java), [`IncrementalFindBarTest`](soapui/src/test/java/com/eviware/soapui/support/components/IncrementalFindBarTest.java).
 
+### 9. Large REST/JSON payloads
+Measured with a generated REST project: 8 requests of 1–30 MB of JSON sent to a local REST mock that returns 0.5–12 MB, with a 4 GB heap.
+
+- **Deadlock fixed.** Responses arrive on background threads, and the response editor used to switch its tab (Raw/JSON/XML) from that thread. That could deadlock against the UI thread while it was loading a large response. `Editor` and `ResponseMessageXmlEditor` now handle document changes on the UI thread.
+- **No eager JSON→XML conversion.**
+  - REST, HTTP and GraphQL test steps used to convert every response to XML (json-lib) just to send a property-change event. That costs seconds per multi-MB response.
+  - The event is now sent without the value, and `ResponseAsXml` is built (and cached) only when something reads it.
+  - Response editors only prepare their XML when their view is active, and the read-only XML view skips JSON responses.
+- **Faster JSON formatting.** Auto-format and *Format* use Jackson (`JsonUtil.parseJsonDocument`) instead of json-lib validation. Large requests that are already formatted are left alone.
+- **Lighter editors for large documents** (500,000 characters or more), via `SyntaxEditorUtil.applyLargeDocumentSettings`:
+  - Code folding and bracket matching are off; *Collapse All* / *Expand All* turn folding back on.
+  - Syntax highlighting stays on.
+  - The JSON response view uses `LargeDocumentSyntaxTextArea`.
+  - Read-only response editors discard their undo history, which was keeping every earlier response in memory.
+
+| Measurement | Before | After |
+|---|---|---|
+| Open 8 request tabs | 11 s (15 MB tab alone 19.5 s) | 2.8 s |
+| Send all 8 requests (one round) | 39–107 s, freezes up to 37 s | 2.4–2.9 s, longest freeze 0.4–0.7 s |
+| Memory still in use after 3 rounds | 1.9 → 2.2 → 2.7 GB, growing | 1.8 → 1.9 → 1.9 GB, flat |
+| Test case "Bulk payloads (1–30 MB)" | 72 s (34 s once sends were fixed) | 4.7 s |
+| Test case "Mixed load" (16 steps) | 6.5 s | 1.6 s |
+| Find in the 30 MB request | under 25 ms per keystroke | unchanged |
+
 ## Build, Run & Verification
 
 ### Maven Commands (Windows)

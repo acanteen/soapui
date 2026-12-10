@@ -39,6 +39,7 @@ import net.sf.json.JSON;
 import net.sf.json.JSONException;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.fife.ui.rsyntaxtextarea.LargeDocumentSyntaxTextArea;
 import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
 import org.fife.ui.rsyntaxtextarea.SyntaxConstants;
 import org.fife.ui.rtextarea.RTextScrollPane;
@@ -249,10 +250,16 @@ public class JsonResponseView extends AbstractXmlEditorView<HttpResponseDocument
         } else if (content.isEmpty()) {
             contentEditor.setText("");
         } else {
+            // large responses: no folding or bracket matching (Collapse All / Expand All turn folding back on)
+            SyntaxEditorUtil.applyLargeDocumentSettings(contentEditor, content.length());
             contentEditor.setText(content);
             contentEditor.setCaretPosition(0);
-            contentEditor.getFoldManager().reparse();
+            if (contentEditor.isCodeFoldingEnabled()) {
+                contentEditor.getFoldManager().reparse();
+            }
         }
+        // a response has nothing to undo; the undo history would keep every previous response alive
+        contentEditor.discardAllEdits();
     }
 
     private String formatJsonResponse(String raw) {
@@ -307,7 +314,7 @@ public class JsonResponseView extends AbstractXmlEditorView<HttpResponseDocument
         return JsonUtil.seemsToBeJsonContentType(contentType)? 2 : 0;
     }
 
-    private static class FindAndReplaceableTextArea extends RSyntaxTextArea implements FindAndReplaceable {
+    private static class FindAndReplaceableTextArea extends LargeDocumentSyntaxTextArea implements FindAndReplaceable {
 
         @Override
         public void setSelectedText(String txt) {

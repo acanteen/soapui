@@ -312,8 +312,8 @@ public class GraphQLRequestTestStep extends WsdlTestStepWithProperties implement
             if (event.getNewValue() instanceof SinglePartHttpResponse) {
                 SinglePartHttpResponse response = (SinglePartHttpResponse) event.getNewValue();
                 firePropertyValueChanged("Response", String.valueOf(response), null);
-                String XMLCOntent = response.getContentAsXml();
-                firePropertyValueChanged("ResponseAsXml", String.valueOf(XMLCOntent), null);
+                // Listeners re-read the property; the XML is built when something reads ResponseAsXml
+                firePropertyValueChanged("ResponseAsXml", String.valueOf(response), null);
             }
         }
 

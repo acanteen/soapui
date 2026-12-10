@@ -429,9 +429,10 @@ public class RestTestRequestStep extends WsdlTestStepWithProperties implements R
             if (event.getNewValue() instanceof SinglePartHttpResponse) {
                 SinglePartHttpResponse response = (SinglePartHttpResponse) event.getNewValue();
                 firePropertyValueChanged("Response", String.valueOf(response), null);
-                String XMLContent = response.getContentAsXml();
-                // FIXME The value should not be hard coded
-                firePropertyValueChanged("ResponseAsXml", null, XMLContent);
+                // Listeners re-read the property, so don't build the XML here: for JSON that is a full
+                // JSON-to-XML conversion of every response, seconds for large ones. It is built (and cached) when
+                // something reads ResponseAsXml.
+                firePropertyValueChanged("ResponseAsXml", String.valueOf(response), null);
             }
 
             if (event.getPropertyName().equals("domain")) {

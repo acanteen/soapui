@@ -22,6 +22,7 @@ import com.formdev.flatlaf.FlatLightLaf;
 import com.formdev.flatlaf.fonts.jetbrains_mono.FlatJetBrainsMonoFont;
 import com.formdev.flatlaf.themes.FlatMacDarkLaf;
 import com.formdev.flatlaf.themes.FlatMacLightLaf;
+import org.fife.ui.rsyntaxtextarea.LargeDocumentSyntaxView;
 import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
 import org.fife.ui.rsyntaxtextarea.SyntaxScheme;
 import org.fife.ui.rsyntaxtextarea.TokenTypes;
@@ -270,7 +271,10 @@ public final class ModernTheme {
             return;
         }
         editor.setFont(UISupport.getEditorFont());
-        editor.setCodeFoldingEnabled(true);
+        if (editor.getDocument().getLength() < LargeDocumentSyntaxView.LARGE_DOCUMENT_THRESHOLD) {
+            // large documents keep folding off unless the user turned it on (see SyntaxEditorUtil)
+            editor.setCodeFoldingEnabled(true);
+        }
         editor.setAntiAliasingEnabled(true);
         editor.setBorder(BorderFactory.createEmptyBorder(4, 6, 4, 6));
 

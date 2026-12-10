@@ -160,16 +160,11 @@ public class RestRequestContentView extends HttpRequestContentView {
         if (text == null || text.trim().isEmpty()) {
             return;
         }
-        if (isFormatJsonEnable() && JsonUtil.isValidJson(text)) {
-            try {
-                JsonNode node = JsonUtil.parseTrimmedTextToJsonNode(text);
-                if (node != null) {
-                    editor.setText(JsonUtil.format(node));
-                    editor.setCaretPosition(0);
-                    editor.getFoldManager().reparse();
-                }
-            } catch (Exception ignored) {
-            }
+        JsonNode json = isFormatJsonEnable() ? JsonUtil.parseJsonDocument(text) : null;
+        if (json != null) {
+            editor.setText(JsonUtil.format(json));
+            editor.setCaretPosition(0);
+            editor.getFoldManager().reparse();
         } else if (XmlUtils.seemsToBeXml(text)) {
             try {
                 editor.setText(XmlUtils.prettyPrintXml(text));

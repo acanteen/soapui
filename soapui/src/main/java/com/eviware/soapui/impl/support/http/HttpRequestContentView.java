@@ -37,6 +37,7 @@ import com.eviware.soapui.support.xml.SyntaxEditorUtil;
 import com.eviware.soapui.support.xml.XmlUtils;
 import com.fasterxml.jackson.databind.JsonNode;
 import net.sf.json.JSON;
+import org.fife.ui.rsyntaxtextarea.LargeDocumentSyntaxView;
 import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
 import org.fife.ui.rtextarea.RTextScrollPane;
 
@@ -154,7 +155,9 @@ public class HttpRequestContentView extends AbstractXmlEditorView<HttpRequestDoc
         // Add popup!
         contentEditor = SyntaxEditorUtil.createDefaultXmlSyntaxTextArea();
         SyntaxEditorUtil.setMediaType(contentEditor, httpRequest.getMediaType());
-        contentEditor.setText(formatIfAutoFormatJson(httpRequest.getRequestContent()));
+        String initialContent = formatIfAutoFormatJson(httpRequest.getRequestContent());
+        SyntaxEditorUtil.applyLargeDocumentSettings(contentEditor, initialContent == null ? 0 : initialContent.length());
+        contentEditor.setText(initialContent);
 
         contentEditor.getDocument().addDocumentListener(new DocumentListenerAdapter() {
 
@@ -201,17 +204,30 @@ public class HttpRequestContentView extends AbstractXmlEditorView<HttpRequestDoc
             return content;
         }
         String mediaType = httpRequest.getMediaType();
-        if (mediaType != null && seemsToBeJsonContentType(mediaType) && JsonUtil.isValidJson(content)) {
-            try {
-                JsonNode node = JsonUtil.parseTrimmedTextToJsonNode(content);
-                if (node != null) {
-                    return JsonUtil.format(node);
-                }
-            } catch (Exception ignored) {
-                // Keep original content if Jackson cannot parse (e.g. property expansions)
+        if (mediaType == null || !seemsToBeJsonContentType(mediaType)) {
+            return content;
+        }
+        if (content.length() >= LargeDocumentSyntaxView.LARGE_DOCUMENT_THRESHOLD && isAlreadyFormatted(content)) {
+            // re-formatting a large body that already has line breaks only costs time on the UI thread
+            return content;
+        }
+        // Jackson both validates and parses; content that is not a single JSON document (for example with
+        // property expansions) is kept as it is
+        JsonNode node = JsonUtil.parseJsonDocument(content);
+        return node == null ? content : JsonUtil.format(node);
+    }
+
+    /**
+     * True if the content has a line break near its start, i.e. it is not minified onto one line.
+     */
+    static boolean isAlreadyFormatted(String content) {
+        int limit = Math.min(content.length(), 4096);
+        for (int i = 0; i < limit; i++) {
+            if (content.charAt(i) == '\n') {
+                return true;
             }
         }
-        return content;
+        return false;
     }
 
     protected void buildPopup(JPopupMenu inputPopup, RSyntaxTextArea editArea) {
@@ -277,9 +293,13 @@ public class HttpRequestContentView extends AbstractXmlEditorView<HttpRequestDoc
             if (XmlUtils.seemsToBeXml(requestBodyAsXml) &&
                     seemsToBeJsonContentType(mediaType)) {
                 JSON jsonObject = new JsonXmlSerializer().read(requestBodyAsXml);
-                contentEditor.setText(jsonObject.toString(3, 0));
+                String json = jsonObject.toString(3, 0);
+                SyntaxEditorUtil.applyLargeDocumentSettings(contentEditor, json.length());
+                contentEditor.setText(json);
             } else {
-                contentEditor.setText(formatIfAutoFormatJson(requestBodyAsXml));
+                String content = formatIfAutoFormatJson(requestBodyAsXml);
+                SyntaxEditorUtil.applyLargeDocumentSettings(contentEditor, content == null ? 0 : content.length());
+                contentEditor.setText(content);
             }
             updatingRequest = false;
         } else if (evt.getPropertyName().equals("method")) {

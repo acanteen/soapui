@@ -27,6 +27,7 @@ import com.eviware.soapui.support.xml.actions.LoadXmlTextAreaAction;
 import com.eviware.soapui.support.xml.actions.SaveXmlTextAreaAction;
 import com.eviware.soapui.ui.support.FindAndReplaceDialogView;
 import org.fife.ui.rsyntaxtextarea.LargeDocumentSyntaxTextArea;
+import org.fife.ui.rsyntaxtextarea.LargeDocumentSyntaxView;
 import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
 import org.fife.ui.rsyntaxtextarea.SyntaxConstants;
 import org.fife.ui.rsyntaxtextarea.TokenMakerFactory;
@@ -54,9 +55,25 @@ public class SyntaxEditorUtil {
     /**
      * Collapses or expands all code folds in the given {@link RSyntaxTextArea}.
      */
+    /**
+     * Call before putting text of the given length into an editor. For documents of
+     * {@link LargeDocumentSyntaxView#LARGE_DOCUMENT_THRESHOLD} characters or more, code folding (which re-parses the
+     * whole document after every change) and bracket matching (which can scan the whole document when the caret is
+     * next to the opening brace) are turned off, so the UI stays responsive. Syntax highlighting stays on.
+     */
+    public static void applyLargeDocumentSettings(RSyntaxTextArea editor, int length) {
+        boolean large = length >= LargeDocumentSyntaxView.LARGE_DOCUMENT_THRESHOLD;
+        editor.setBracketMatchingEnabled(!large);
+        editor.setCodeFoldingEnabled(!large);
+    }
+
     public static void setAllFoldsCollapsed(RSyntaxTextArea editor, boolean collapsed) {
         if (editor == null) {
             return;
+        }
+        if (!editor.isCodeFoldingEnabled()) {
+            // folding is off by default for large documents; collapsing or expanding is an explicit request for it
+            editor.setCodeFoldingEnabled(true);
         }
         FoldManager foldManager = editor.getFoldManager();
         if (foldManager == null || !foldManager.isCodeFoldingSupportedAndEnabled()) {

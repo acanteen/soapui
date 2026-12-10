@@ -30,6 +30,7 @@ import com.eviware.soapui.support.editor.xml.XmlDocument;
 import com.eviware.soapui.support.editor.xml.XmlEditorView;
 import com.eviware.soapui.support.editor.xml.XmlInspector;
 
+import javax.swing.SwingUtilities;
 import java.beans.PropertyChangeEvent;
 
 /**
@@ -67,7 +68,17 @@ public class ResponseMessageXmlEditor<T extends ModelItem, T2 extends XmlDocumen
     }
 
     @Override
-    public void propertyChange(PropertyChangeEvent evt) {
+    public void propertyChange(final PropertyChangeEvent evt) {
+        if (!SwingUtilities.isEventDispatchThread()) {
+            // responses arrive on submit and test-runner threads; switching tabs there races with the EDT and can
+            // deadlock (component tree lock vs. document lock), so do it on the EDT
+            SwingUtilities.invokeLater(new Runnable() {
+                public void run() {
+                    propertyChange(evt);
+                }
+            });
+            return;
+        }
         super.propertyChange(evt);
         if (evt.getPropertyName().equals(EditorDocument.DOCUMENT_PROPERTY)) {
             selectDefaultView();

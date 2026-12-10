@@ -156,6 +156,29 @@ public class JsonUtil {
         return json.toString();
     }
 
+    /**
+     * Parses text that is exactly one JSON object or array (nothing but whitespace after it) with Jackson; returns
+     * null if it is not. Use this instead of {@link #isValidJson(String)} followed by a parse: the json-lib based
+     * check takes seconds on multi-megabyte payloads, Jackson takes milliseconds.
+     */
+    public static JsonNode parseJsonDocument(String text) {
+        if (text == null) {
+            return null;
+        }
+        String trimmed = removeVulnerabilityTokens(text).trim();
+        if (trimmed.isEmpty() || (trimmed.charAt(0) != '{' && trimmed.charAt(0) != '[')) {
+            return null;
+        }
+        try {
+            JsonNode node = mapper.readerFor(JsonNode.class)
+                    .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+                    .readTree(trimmed);
+            return node == null || node instanceof NullNode || node instanceof MissingNode ? null : node;
+        } catch (IOException | RuntimeException e) {
+            return null;
+        }
+    }
+
     public static JsonNode parseTrimmedTextToJsonNode(String text) throws IOException {
         if (text == null) {
             return null;

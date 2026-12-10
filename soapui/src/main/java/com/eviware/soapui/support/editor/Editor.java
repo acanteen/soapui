@@ -86,7 +86,16 @@ public class Editor<T extends EditorDocument> extends JPanel implements Property
         editorView.setDocument(document);
     }
 
-    public void propertyChange(PropertyChangeEvent evt) {
+    public void propertyChange(final PropertyChangeEvent evt) {
+        if (!SwingUtilities.isEventDispatchThread()) {
+            // documents change on submit and test-runner threads; this updates Swing components
+            SwingUtilities.invokeLater(new Runnable() {
+                public void run() {
+                    Editor.this.propertyChange(evt);
+                }
+            });
+            return;
+        }
         if (evt.getPropertyName().equals(EditorView.TITLE_PROPERTY)) {
             int ix = views.indexOf(evt.getSource());
             if (ix == -1) {
