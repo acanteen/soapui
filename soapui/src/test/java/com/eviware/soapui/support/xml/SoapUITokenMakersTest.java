@@ -50,12 +50,4 @@ public class SoapUITokenMakersTest {
         assertEquals(TokenTypes.SEPARATOR, (int) types.get(","));
         assertEquals(TokenTypes.SEPARATOR, (int) types.get(":"));
     }
-
-    @Test
-    public void xmlTextIsTypedAsAValue() {
-        Map<String, Integer> types = tokens(new SoapUITokenMakers.Xml(), "<ord:Total currency=\"CAD\">129.95</ord:Total>");
-        assertEquals(TokenTypes.MARKUP_TAG_NAME, (int) types.get("ord:Total"));
-        assertEquals(TokenTypes.MARKUP_TAG_ATTRIBUTE, (int) types.get("currency"));
-        assertEquals(SoapUITokenMakers.XML_TEXT, (int) types.get("129.95"));
-    }
 }

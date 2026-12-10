@@ -305,11 +305,16 @@ public final class ModernTheme {
         }
     }
 
-    private static final Color DARK_STRING = new Color(106, 171, 115);
-    private static final Color DARK_NUMBER = new Color(42, 172, 184);
-    private static final Color DARK_KEYWORD = new Color(207, 142, 109);
-    private static final Color DARK_PUNCTUATION = new Color(188, 190, 196);
-    private static final Color DARK_COMMENT = new Color(122, 126, 133);
+    // Syntax colours follow VS Code's default themes (Dark+ and Light+), which most developers know:
+    // names (JSON keys, XML attributes) and string values have their own colours, tags another, and text between
+    // XML tags stays in the normal text colour so it never looks like an attribute value.
+    private static final Color DARK_TEXT = new Color(223, 225, 229);
+    private static final Color DARK_STRING = new Color(0xCE, 0x91, 0x78);
+    private static final Color DARK_NAME = new Color(0x9C, 0xDC, 0xFE);
+    private static final Color DARK_KEYWORD = new Color(0x56, 0x9C, 0xD6);
+    private static final Color DARK_NUMBER = new Color(0xB5, 0xCE, 0xA8);
+    private static final Color DARK_PUNCTUATION = new Color(0x80, 0x80, 0x80);
+    private static final Color DARK_COMMENT = new Color(0x6A, 0x99, 0x55);
 
     private static final Object[][] DARK_SYNTAX_PALETTE = {
             {TokenTypes.LITERAL_STRING_DOUBLE_QUOTE, DARK_STRING},
@@ -320,31 +325,33 @@ public final class ModernTheme {
             {TokenTypes.LITERAL_BOOLEAN, DARK_KEYWORD},
             {TokenTypes.RESERVED_WORD, DARK_KEYWORD},
             {TokenTypes.RESERVED_WORD_2, DARK_KEYWORD},
-            {TokenTypes.SEPARATOR, DARK_PUNCTUATION},
-            {TokenTypes.OPERATOR, DARK_PUNCTUATION},
-            {TokenTypes.IDENTIFIER, new Color(199, 125, 187)},
-            // JSON keys: names are purple (like XML attributes), values green
-            {SoapUITokenMakers.JSON_KEY, new Color(199, 125, 187)},
+            {TokenTypes.SEPARATOR, DARK_TEXT},
+            {TokenTypes.OPERATOR, DARK_TEXT},
+            {TokenTypes.IDENTIFIER, DARK_TEXT},
+            {SoapUITokenMakers.JSON_KEY, DARK_NAME},
             {TokenTypes.COMMENT_EOL, DARK_COMMENT},
             {TokenTypes.COMMENT_MULTILINE, DARK_COMMENT},
-            {TokenTypes.MARKUP_TAG_NAME, new Color(213, 183, 120)},
-            {TokenTypes.MARKUP_TAG_DELIMITER, new Color(150, 155, 163)},
-            {TokenTypes.MARKUP_TAG_ATTRIBUTE, new Color(199, 125, 187)},
+            {TokenTypes.MARKUP_TAG_NAME, DARK_KEYWORD},
+            {TokenTypes.MARKUP_TAG_DELIMITER, DARK_PUNCTUATION},
+            {TokenTypes.MARKUP_TAG_ATTRIBUTE, DARK_NAME},
             {TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE, DARK_STRING},
             {TokenTypes.MARKUP_COMMENT, DARK_COMMENT},
-            {TokenTypes.MARKUP_CDATA, new Color(223, 225, 229)},
-            {TokenTypes.MARKUP_CDATA_DELIMITER, DARK_COMMENT},
-            {TokenTypes.MARKUP_PROCESSING_INSTRUCTION, DARK_COMMENT},
-            {TokenTypes.MARKUP_DTD, DARK_COMMENT},
+            {TokenTypes.MARKUP_CDATA, DARK_STRING},
+            {TokenTypes.MARKUP_CDATA_DELIMITER, DARK_PUNCTUATION},
+            {TokenTypes.MARKUP_PROCESSING_INSTRUCTION, DARK_PUNCTUATION},
+            {TokenTypes.MARKUP_DTD, DARK_PUNCTUATION},
             {TokenTypes.MARKUP_ENTITY_REFERENCE, DARK_KEYWORD},
     };
 
-    // Light palette modelled on IntelliJ's light theme; every colour is readable on white (contrast 4.5:1 or more)
-    private static final Color LIGHT_STRING = new Color(6, 125, 23);
-    private static final Color LIGHT_NUMBER = new Color(23, 80, 235);
-    private static final Color LIGHT_KEYWORD = new Color(0, 51, 179);
-    private static final Color LIGHT_PUNCTUATION = new Color(90, 96, 104);
-    private static final Color LIGHT_COMMENT = new Color(115, 115, 115);
+    private static final Color LIGHT_TEXT = new Color(30, 31, 34);
+    private static final Color LIGHT_STRING = new Color(0xA3, 0x15, 0x15);
+    private static final Color LIGHT_TAG = new Color(0x80, 0x00, 0x00);
+    private static final Color LIGHT_ATTRIBUTE = new Color(0xE5, 0x00, 0x00);
+    private static final Color LIGHT_ATTRIBUTE_VALUE = new Color(0x00, 0x00, 0xFF);
+    private static final Color LIGHT_JSON_KEY = new Color(0x04, 0x51, 0xA5);
+    private static final Color LIGHT_KEYWORD = new Color(0x00, 0x00, 0xFF);
+    private static final Color LIGHT_NUMBER = new Color(0x09, 0x86, 0x58);
+    private static final Color LIGHT_COMMENT = new Color(0x00, 0x80, 0x00);
 
     private static final Object[][] LIGHT_SYNTAX_PALETTE = {
             {TokenTypes.LITERAL_STRING_DOUBLE_QUOTE, LIGHT_STRING},
@@ -355,22 +362,21 @@ public final class ModernTheme {
             {TokenTypes.LITERAL_BOOLEAN, LIGHT_KEYWORD},
             {TokenTypes.RESERVED_WORD, LIGHT_KEYWORD},
             {TokenTypes.RESERVED_WORD_2, LIGHT_KEYWORD},
-            {TokenTypes.SEPARATOR, LIGHT_PUNCTUATION},
-            {TokenTypes.OPERATOR, LIGHT_PUNCTUATION},
-            {TokenTypes.IDENTIFIER, new Color(30, 31, 34)},
-            // JSON keys: names are purple (like XML attributes), values green
-            {SoapUITokenMakers.JSON_KEY, new Color(135, 16, 148)},
+            {TokenTypes.SEPARATOR, LIGHT_TEXT},
+            {TokenTypes.OPERATOR, LIGHT_TEXT},
+            {TokenTypes.IDENTIFIER, LIGHT_TEXT},
+            {SoapUITokenMakers.JSON_KEY, LIGHT_JSON_KEY},
             {TokenTypes.COMMENT_EOL, LIGHT_COMMENT},
             {TokenTypes.COMMENT_MULTILINE, LIGHT_COMMENT},
-            {TokenTypes.MARKUP_TAG_NAME, LIGHT_KEYWORD},
-            {TokenTypes.MARKUP_TAG_DELIMITER, LIGHT_PUNCTUATION},
-            {TokenTypes.MARKUP_TAG_ATTRIBUTE, new Color(135, 16, 148)},
-            {TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE, LIGHT_STRING},
+            {TokenTypes.MARKUP_TAG_NAME, LIGHT_TAG},
+            {TokenTypes.MARKUP_TAG_DELIMITER, LIGHT_TAG},
+            {TokenTypes.MARKUP_TAG_ATTRIBUTE, LIGHT_ATTRIBUTE},
+            {TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE, LIGHT_ATTRIBUTE_VALUE},
             {TokenTypes.MARKUP_COMMENT, LIGHT_COMMENT},
-            {TokenTypes.MARKUP_CDATA, new Color(30, 31, 34)},
-            {TokenTypes.MARKUP_CDATA_DELIMITER, LIGHT_COMMENT},
-            {TokenTypes.MARKUP_PROCESSING_INSTRUCTION, LIGHT_COMMENT},
-            {TokenTypes.MARKUP_DTD, LIGHT_COMMENT},
+            {TokenTypes.MARKUP_CDATA, LIGHT_ATTRIBUTE_VALUE},
+            {TokenTypes.MARKUP_CDATA_DELIMITER, LIGHT_TAG},
+            {TokenTypes.MARKUP_PROCESSING_INSTRUCTION, LIGHT_TAG},
+            {TokenTypes.MARKUP_DTD, LIGHT_TAG},
             {TokenTypes.MARKUP_ENTITY_REFERENCE, LIGHT_KEYWORD},
     };
 

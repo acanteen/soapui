@@ -22,26 +22,18 @@ import org.fife.ui.rsyntaxtextarea.Token;
 import org.fife.ui.rsyntaxtextarea.TokenMakerFactory;
 import org.fife.ui.rsyntaxtextarea.TokenTypes;
 import org.fife.ui.rsyntaxtextarea.modes.JsonTokenMaker;
-import org.fife.ui.rsyntaxtextarea.modes.XMLTokenMaker;
 
 import javax.swing.text.Segment;
 
 /**
- * JSON and XML highlighting that tells names from values, so they can have different colours:
- * <ul>
- * <li>JSON: a string followed by a colon is a key ({@link #JSON_KEY}); commas and colons are punctuation.</li>
- * <li>XML: text between tags is a value ({@link #XML_TEXT}), like attribute values.</li>
- * </ul>
- * The stock token makers give JSON keys and values the same type, and XML text the generic identifier type.
- * {@link #install()} registers these for {@link SyntaxConstants#SYNTAX_STYLE_JSON} and
- * {@link SyntaxConstants#SYNTAX_STYLE_XML}.
+ * JSON highlighting that tells keys from values, so they can have different colours: a string followed by a colon
+ * is a key ({@link #JSON_KEY}); commas and colons are punctuation. The stock JSON token maker gives keys and values
+ * the same type. {@link #install()} registers it for {@link SyntaxConstants#SYNTAX_STYLE_JSON}.
  */
 public final class SoapUITokenMakers {
 
     /** Token type used for JSON object keys. */
     public static final int JSON_KEY = TokenTypes.VARIABLE;
-    /** Token type used for text content between XML tags. */
-    public static final int XML_TEXT = TokenTypes.LITERAL_STRING_DOUBLE_QUOTE;
 
     private static volatile boolean installed;
 
@@ -49,7 +41,7 @@ public final class SoapUITokenMakers {
     }
 
     /**
-     * Registers the token makers. Must run before editors pick their syntax style; safe to call more than once.
+     * Registers the JSON token maker. Must run before editors pick their syntax style; safe to call more than once.
      */
     public static synchronized void install() {
         if (installed) {
@@ -59,7 +51,6 @@ public final class SoapUITokenMakers {
         if (factory instanceof AbstractTokenMakerFactory) {
             AbstractTokenMakerFactory mappings = (AbstractTokenMakerFactory) factory;
             mappings.putMapping(SyntaxConstants.SYNTAX_STYLE_JSON, Json.class.getName(), Json.class.getClassLoader());
-            mappings.putMapping(SyntaxConstants.SYNTAX_STYLE_XML, Xml.class.getName(), Xml.class.getClassLoader());
         }
         installed = true;
     }
@@ -89,19 +80,6 @@ public final class SoapUITokenMakers {
 
         private static boolean isPunctuation(Token t, char c) {
             return t.length() == 1 && t.charAt(0) == c;
-        }
-    }
-
-    public static class Xml extends XMLTokenMaker {
-        @Override
-        public Token getTokenList(Segment text, int initialTokenType, int startOffset) {
-            Token first = super.getTokenList(text, initialTokenType, startOffset);
-            for (Token t = first; t != null && t.isPaintable(); t = t.getNextToken()) {
-                if (t.getType() == TokenTypes.IDENTIFIER) {
-                    t.setType(XML_TEXT);
-                }
-            }
-            return first;
         }
     }
 }
