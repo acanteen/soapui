@@ -166,13 +166,15 @@ Every code editor now has the same toolbar: the XML and JSON views of requests a
 | Control | Editable editors (request bodies, SOAP requests) | Read-only editors (responses) |
 |---|---|---|
 | **Beautify** (⇧⌘F / Alt+F) | Pretty-prints the JSON or XML | Pretty-prints what is shown; the stored response is unchanged |
-| **Auto-Format** | Pretty-prints pasted JSON/XML (REST bodies: JSON also on load) | Shows unformatted responses pretty-printed (JSON: on = old *Pretty*, off = old *Raw*) |
+| **Auto-Format** | Pretty-prints JSON/XML pasted into an empty or fully selected editor (REST bodies: JSON also on load) | Shows unformatted responses pretty-printed (JSON: on = old *Pretty*, off = old *Raw*) |
 | **Collapse All / Expand All** | Folds all blocks; turns folding on for large documents | same |
 | **Wrap** | Wraps long lines; off and disabled at 500,000+ characters | same |
 | **Copy** | Copies the whole content | same |
 
 - Wrap is disabled for large documents because it froze the 30 MB body: about 5 s to turn on, then up to 11 s per scroll.
-- **Auto-Format now reacts only to pastes.** Before, any insert of more than one character counted, so pressing Enter (auto-indent) in a valid JSON body reformatted it and moved the cursor to the top. `LargeDocumentSyntaxTextArea` now reports pastes and drops through `addPasteListener`.
+- **Auto-Format now reacts only to pastes that replace the whole document.** Before, any insert of more than one character counted, so pressing Enter (auto-indent) in a valid JSON body reformatted it and moved the cursor to the top. `LargeDocumentSyntaxTextArea` now reports such pastes and drops through `addDocumentPastedListener`.
+- Pasting a single value never reformats the document. Reformatting the whole SOAP envelope would also have dropped the `<?xml?>` declaration and turned CDATA sections into escaped text.
+- The Beautify shortcut (⇧⌘F / Alt+F) runs the same formatting in every editor. Toggling Auto-Format on a response shows it again, either formatted or as it was received.
 - Read-only XML views no longer write their displayed text back into the document. Formatting a response with ⇧⌘F used to overwrite the stored XML.
 - Tests: `CodeEditorToolbarTest`, `XmlSourceEditorViewToolbarTest`.
 

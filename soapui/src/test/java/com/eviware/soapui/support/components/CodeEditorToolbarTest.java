@@ -21,6 +21,7 @@ import org.fife.ui.rsyntaxtextarea.LargeDocumentSyntaxView;
 import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
 import org.junit.Test;
 
+import javax.swing.JComponent;
 import javax.swing.SwingUtilities;
 import java.util.Arrays;
 
@@ -66,6 +67,18 @@ public class CodeEditorToolbarTest {
                     selected -> reported[0] = selected, "");
             toolbar.getAutoFormatCheckBox().doClick();
             assertEquals(Boolean.FALSE, reported[0]);
+        });
+    }
+
+    @Test
+    public void beautifyShortcutRunsBeautify() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            final int[] runs = new int[1];
+            RSyntaxTextArea editor = new LargeDocumentSyntaxTextArea();
+            new CodeEditorToolbar(editor, () -> runs[0]++, true, selected -> { }, "");
+            Object key = editor.getInputMap(JComponent.WHEN_FOCUSED).get(CodeEditorToolbar.beautifyKeyStroke());
+            editor.getActionMap().get(key).actionPerformed(null);
+            assertEquals(1, runs[0]);
         });
     }
 

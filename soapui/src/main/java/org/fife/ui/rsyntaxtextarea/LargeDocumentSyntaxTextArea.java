@@ -31,8 +31,9 @@ import javax.swing.text.View;
  * See {@link LargeDocumentSyntaxView}. The view is installed through {@link #createRTextAreaUI()} so that it survives
  * look-and-feel changes such as switching between the Dark and Light themes.
  * <p>
- * Also tells listeners when text was pasted or dropped in ({@link #addPasteListener(Runnable)}), as opposed to typed,
- * so editors can format pasted content without reacting to auto-indent or other multi-character edits.
+ * Also tells listeners when a paste or drop replaced the whole document or went into an empty editor
+ * ({@link #addDocumentPastedListener(Runnable)}), so editors can format a pasted payload without reacting to typing
+ * (auto-indent inserts several characters) or rewriting a document the user pasted a single value into.
  */
 public class LargeDocumentSyntaxTextArea extends RSyntaxTextArea {
 
@@ -49,14 +50,19 @@ public class LargeDocumentSyntaxTextArea extends RSyntaxTextArea {
     }
 
     /**
-     * Called on the EDT after text was pasted or dropped into this editor.
+     * Called on the EDT after a paste or drop that replaced the whole document, or went into an empty editor.
      */
-    public void addPasteListener(Runnable listener) {
+    public void addDocumentPastedListener(Runnable listener) {
         pasteListeners.add(listener);
     }
 
-    public void removePasteListener(Runnable listener) {
+    public void removeDocumentPastedListener(Runnable listener) {
         pasteListeners.remove(listener);
+    }
+
+    private boolean isWholeDocumentReplacement() {
+        int length = getDocument().getLength();
+        return length == 0 || (getSelectionStart() == 0 && getSelectionEnd() == length);
     }
 
     private void firePasted() {
@@ -94,13 +100,16 @@ public class LargeDocumentSyntaxTextArea extends RSyntaxTextArea {
     }
 
     /**
-     * Keyboard paste, the Paste menu item and drops all end up in importData.
+     * Keyboard paste, the Paste menu item and drops all end up in importData. (A drop doesn't move the caret
+     * first, so it only counts when the editor was empty or fully selected.)
      */
     private static class PasteNotifyingTransferHandler extends RTATextTransferHandler {
         @Override
         public boolean importData(JComponent comp, Transferable t) {
+            boolean wholeDocument = comp instanceof LargeDocumentSyntaxTextArea
+                    && ((LargeDocumentSyntaxTextArea) comp).isWholeDocumentReplacement();
             boolean imported = super.importData(comp, t);
-            if (imported && comp instanceof LargeDocumentSyntaxTextArea) {
+            if (imported && wholeDocument) {
                 ((LargeDocumentSyntaxTextArea) comp).firePasted();
             }
             return imported;

@@ -19,9 +19,11 @@ package com.eviware.soapui.support.editor.views.xml.source;
 import com.eviware.soapui.model.ModelItem;
 import com.eviware.soapui.support.editor.xml.XmlEditor;
 import com.eviware.soapui.support.editor.xml.support.DefaultXmlDocument;
+import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
 import org.junit.Test;
 
 import javax.swing.SwingUtilities;
+import java.awt.datatransfer.StringSelection;
 
 import static com.eviware.soapui.support.editor.EditorDocument.Format.XML;
 import static org.junit.Assert.assertEquals;
@@ -66,6 +68,52 @@ public class XmlSourceEditorViewToolbarTest {
 
             assertTrue(view.getInputArea().getText().contains("\n"));
             assertEquals(MINIFIED, document.getDocumentContent(XML).getContentAsString());
+        });
+    }
+
+    @Test
+    public void togglingAutoFormatReshowsTheResponse() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            XmlSourceEditorView<ModelItem> view = createView(true);
+            view.setDocument(new DefaultXmlDocument(MINIFIED));
+            assertTrue(view.getInputArea().getText().contains("\n"));
+
+            view.getEditorToolbar().getAutoFormatCheckBox().doClick();
+            assertEquals(MINIFIED, view.getInputArea().getText());
+
+            view.getEditorToolbar().getAutoFormatCheckBox().doClick();
+            assertTrue(view.getInputArea().getText().contains("\n"));
+        });
+    }
+
+    @Test
+    public void pastingAValueDoesNotReformatTheRequest() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            XmlSourceEditorView<ModelItem> view = createView(false);
+            String xml = "<?xml version=\"1.0\"?>\n<a>\n  <b>VALUE</b>\n  <c><![CDATA[<x/>]]></c>\n</a>";
+            view.setDocument(new DefaultXmlDocument(xml));
+            RSyntaxTextArea editor = view.getInputArea();
+            int at = editor.getText().indexOf("VALUE");
+            editor.select(at, at + 5);
+
+            editor.getTransferHandler().importData(editor, new StringSelection("pasted"));
+
+            assertEquals(xml.replace("VALUE", "pasted"), editor.getText());
+            assertEquals(at + 6, editor.getCaretPosition());
+        });
+    }
+
+    @Test
+    public void pastingAWholeDocumentFormatsIt() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            XmlSourceEditorView<ModelItem> view = createView(false);
+            view.setDocument(new DefaultXmlDocument("<old/>"));
+            RSyntaxTextArea editor = view.getInputArea();
+            editor.selectAll();
+
+            editor.getTransferHandler().importData(editor, new StringSelection(MINIFIED));
+
+            assertTrue(editor.getText().contains("\n"));
         });
     }
 

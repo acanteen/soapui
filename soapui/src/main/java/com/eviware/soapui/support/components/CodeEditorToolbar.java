@@ -21,13 +21,17 @@ import com.eviware.soapui.support.xml.SyntaxEditorUtil;
 import org.fife.ui.rsyntaxtextarea.LargeDocumentSyntaxView;
 import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
 
+import javax.swing.AbstractAction;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
+import javax.swing.JComponent;
+import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import java.awt.Toolkit;
 import java.awt.datatransfer.StringSelection;
+import java.awt.event.ActionEvent;
 import java.util.function.Consumer;
 
 /**
@@ -40,6 +44,7 @@ import java.util.function.Consumer;
  * document and freezes the editor for seconds on multi-megabyte content.
  */
 public class CodeEditorToolbar {
+    private static final String BEAUTIFY_ACTION_KEY = "codeEditorToolbar.beautify";
     private static final String WRAP_TOOLTIP = "Wrap long lines";
     private static final String WRAP_DISABLED_TOOLTIP = "Wrapping is off for large documents: it would freeze the editor";
 
@@ -67,6 +72,13 @@ public class CodeEditorToolbar {
         beautifyButton.setFocusable(false);
         beautifyButton.addActionListener(e -> beautify.run());
         toolbar.addFixed(beautifyButton);
+        // the same shortcut runs the same formatting in every editor
+        editor.getInputMap(JComponent.WHEN_FOCUSED).put(beautifyKeyStroke(), BEAUTIFY_ACTION_KEY);
+        editor.getActionMap().put(BEAUTIFY_ACTION_KEY, new AbstractAction("Beautify") {
+            public void actionPerformed(ActionEvent e) {
+                beautify.run();
+            }
+        });
 
         autoFormatCheckBox = new JCheckBox("Auto-Format", autoFormat);
         autoFormatCheckBox.setToolTipText(autoFormatTooltip);
@@ -135,6 +147,13 @@ public class CodeEditorToolbar {
             }
         }
         return false;
+    }
+
+    /**
+     * Shift+Cmd+F on Mac, Alt+F elsewhere: the keys the XML editor has always used for Format.
+     */
+    public static KeyStroke beautifyKeyStroke() {
+        return UISupport.isMac() ? KeyStroke.getKeyStroke("shift meta F") : KeyStroke.getKeyStroke("alt F");
     }
 
     public JXToolBar getComponent() {

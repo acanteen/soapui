@@ -115,7 +115,8 @@ public class XmlSourceEditorView<T extends ModelItem> extends AbstractXmlEditorV
     private boolean foldingRequestedForLargeDocument;
     private JPanel largeDocumentBar;
     private CodeEditorToolbar editorToolbar;
-    // Auto-Format: pretty-print pasted XML (editable views) or responses that arrive unformatted (read-only views)
+    // Auto-Format: pretty-print XML pasted over the whole document (editable views) or responses that arrive
+    // unformatted (read-only views)
     private boolean autoFormat = true;
     private JLabel largeDocumentLabel;
     public boolean isLocating;
@@ -244,14 +245,20 @@ public class XmlSourceEditorView<T extends ModelItem> extends AbstractXmlEditorV
         editorScrollPane.setFoldIndicatorEnabled(true);
         p.add(editorScrollPane, BorderLayout.CENTER);
 
-        editorToolbar = new CodeEditorToolbar(editArea, this::beautify, autoFormat, selected -> autoFormat = selected,
-                readOnly ? "Pretty-print XML responses that arrive unformatted" : "Pretty-print XML when it is pasted");
+        editorToolbar = new CodeEditorToolbar(editArea, this::beautify, autoFormat, selected -> {
+            autoFormat = selected;
+            if (readOnly && getDocument() != null) {
+                // show the response again, formatted or as received
+                documentUpdated();
+            }
+        },
+                readOnly ? "Pretty-print XML responses that arrive unformatted" : "Pretty-print XML pasted into an empty or fully selected editor");
         editorToolbar.setBeforeFolding(() -> {
             foldingRequestedForLargeDocument = true;
             largeDocumentBar.setVisible(false);
         });
         if (!readOnly) {
-            ((LargeDocumentSyntaxTextArea) editArea).addPasteListener(this::autoFormatAfterPaste);
+            ((LargeDocumentSyntaxTextArea) editArea).addDocumentPastedListener(this::autoFormatAfterPaste);
         }
 
         JPanel editorPanel = new JPanel(new BorderLayout());
@@ -284,7 +291,13 @@ public class XmlSourceEditorView<T extends ModelItem> extends AbstractXmlEditorV
         if (formatted != null) {
             int length = formatted.length();
             updateFoldingForContentSize(length);
-            editArea.setText(formatted);
+            // one undo step back to the text as it was
+            editArea.beginAtomicEdit();
+            try {
+                editArea.setText(formatted);
+            } finally {
+                editArea.endAtomicEdit();
+            }
             editArea.setCaretPosition(0);
             if (readOnly) {
                 editArea.discardAllEdits();

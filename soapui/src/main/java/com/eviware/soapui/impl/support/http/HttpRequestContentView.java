@@ -169,7 +169,7 @@ public class HttpRequestContentView extends AbstractXmlEditorView<HttpRequestDoc
         SyntaxEditorUtil.applyLargeDocumentSettings(contentEditor, initialContent == null ? 0 : initialContent.length());
         contentEditor.setText(initialContent);
         if (contentEditor instanceof LargeDocumentSyntaxTextArea) {
-            ((LargeDocumentSyntaxTextArea) contentEditor).addPasteListener(this::autoFormatAfterPaste);
+            ((LargeDocumentSyntaxTextArea) contentEditor).addDocumentPastedListener(this::autoFormatAfterPaste);
         }
 
         contentEditor.getDocument().addDocumentListener(new DocumentListenerAdapter() {
@@ -223,7 +223,7 @@ public class HttpRequestContentView extends AbstractXmlEditorView<HttpRequestDoc
      */
     protected Component buildEditorToolbar() {
         editorToolbar = new CodeEditorToolbar(contentEditor, this::beautifyBody, isAutoFormatJson(),
-                this::setAutoFormatJson, "Pretty-print JSON and XML when pasted, and JSON bodies when loaded");
+                this::setAutoFormatJson, "Pretty-print JSON and XML pasted into an empty or fully selected body, and JSON bodies when loaded");
         return editorToolbar.getComponent();
     }
 
@@ -239,8 +239,9 @@ public class HttpRequestContentView extends AbstractXmlEditorView<HttpRequestDoc
     }
 
     /**
-     * With Auto-Format on, pasted (or dropped) JSON or XML is pretty-printed. Only pastes count: typing, including
-     * Enter with its auto-indent, never reformats the body.
+     * With Auto-Format on, a pasted (or dropped) JSON or XML payload is pretty-printed: only when it replaced the
+     * whole body or went into an empty one. Typing (including Enter with its auto-indent) or pasting a value into a
+     * body never reformats it.
      */
     private void autoFormatAfterPaste() {
         if (!autoFormatJson) {
@@ -270,7 +271,13 @@ public class HttpRequestContentView extends AbstractXmlEditorView<HttpRequestDoc
             }
         }
         if (formatted != null && !formatted.equals(text)) {
-            contentEditor.setText(formatted);
+            // one undo step back to the text as it was
+            contentEditor.beginAtomicEdit();
+            try {
+                contentEditor.setText(formatted);
+            } finally {
+                contentEditor.endAtomicEdit();
+            }
             contentEditor.setCaretPosition(0);
             if (contentEditor.isCodeFoldingEnabled()) {
                 contentEditor.getFoldManager().reparse();
