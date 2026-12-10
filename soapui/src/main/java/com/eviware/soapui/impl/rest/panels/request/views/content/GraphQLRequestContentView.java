@@ -56,7 +56,8 @@ public class GraphQLRequestContentView extends AbstractXmlEditorView<XmlDocument
 
     protected Component buildQueryPanel() {
         JPanel contentPanel = new JPanel(new BorderLayout());
-        contentEditor = SyntaxEditorUtil.createDefaultJsonSyntaxTextArea();
+        // a GraphQL query is not JSON; JavaScript highlighting is the closest fit
+        contentEditor = SyntaxEditorUtil.createDefaultJavaScriptSyntaxTextArea();
         contentEditor.setCurrentLineHighlightColor(Color.WHITE);
         SyntaxEditorUtil.setMediaType(contentEditor, graphQLRequest.getMediaType());
         contentEditor.setText(graphQLRequest.getQuery());

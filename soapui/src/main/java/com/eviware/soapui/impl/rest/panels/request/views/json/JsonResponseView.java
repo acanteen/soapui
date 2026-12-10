@@ -31,6 +31,7 @@ import com.eviware.soapui.support.components.CodeEditorToolbar;
 import com.eviware.soapui.support.components.IncrementalFindBar;
 import com.eviware.soapui.support.actions.FindAndReplaceable;
 import com.eviware.soapui.support.editor.views.AbstractXmlEditorView;
+import com.eviware.soapui.support.xml.SoapUITokenMakers;
 import com.eviware.soapui.support.xml.SyntaxEditorUtil;
 import com.eviware.soapui.support.xml.actions.EnableLineNumbersAction;
 import com.eviware.soapui.support.xml.actions.GoToLineAction;
@@ -134,7 +135,8 @@ public class JsonResponseView extends AbstractXmlEditorView<HttpResponseDocument
         JPanel contentPanel = new JPanel(new BorderLayout());
 
         contentEditor = new FindAndReplaceableTextArea();
-        contentEditor.setSyntaxEditingStyle(SyntaxConstants.SYNTAX_STYLE_JAVASCRIPT);
+        SoapUITokenMakers.install();
+        contentEditor.setSyntaxEditingStyle(SyntaxConstants.SYNTAX_STYLE_JSON);
         SyntaxEditorUtil.decorateSyntaxArea(contentEditor);
 
         editorScrollPane = new RTextScrollPane(contentEditor);

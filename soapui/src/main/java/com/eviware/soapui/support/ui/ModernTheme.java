@@ -16,6 +16,7 @@
 package com.eviware.soapui.support.ui;
 
 import com.eviware.soapui.support.UISupport;
+import com.eviware.soapui.support.xml.SoapUITokenMakers;
 import com.formdev.flatlaf.FlatDarkLaf;
 import com.formdev.flatlaf.FlatLaf;
 import com.formdev.flatlaf.FlatLightLaf;
@@ -167,6 +168,7 @@ public final class ModernTheme {
         PREFS.put(PREF_THEME_KEY, mode.name());
 
         ensureCodeFontInstalled();
+        SoapUITokenMakers.install();
         if (UISupport.isMac()) {
             if (mode == ThemeMode.DARK) {
                 FlatMacDarkLaf.setup();
@@ -321,11 +323,13 @@ public final class ModernTheme {
             {TokenTypes.SEPARATOR, DARK_PUNCTUATION},
             {TokenTypes.OPERATOR, DARK_PUNCTUATION},
             {TokenTypes.IDENTIFIER, new Color(199, 125, 187)},
+            // JSON keys: names are purple (like XML attributes), values green
+            {SoapUITokenMakers.JSON_KEY, new Color(199, 125, 187)},
             {TokenTypes.COMMENT_EOL, DARK_COMMENT},
             {TokenTypes.COMMENT_MULTILINE, DARK_COMMENT},
             {TokenTypes.MARKUP_TAG_NAME, new Color(213, 183, 120)},
             {TokenTypes.MARKUP_TAG_DELIMITER, new Color(150, 155, 163)},
-            {TokenTypes.MARKUP_TAG_ATTRIBUTE, new Color(186, 186, 186)},
+            {TokenTypes.MARKUP_TAG_ATTRIBUTE, new Color(199, 125, 187)},
             {TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE, DARK_STRING},
             {TokenTypes.MARKUP_COMMENT, DARK_COMMENT},
             {TokenTypes.MARKUP_CDATA, new Color(223, 225, 229)},
@@ -353,8 +357,9 @@ public final class ModernTheme {
             {TokenTypes.RESERVED_WORD_2, LIGHT_KEYWORD},
             {TokenTypes.SEPARATOR, LIGHT_PUNCTUATION},
             {TokenTypes.OPERATOR, LIGHT_PUNCTUATION},
-            // the JSON highlighter reports commas as identifiers: keep them with the other punctuation
-            {TokenTypes.IDENTIFIER, LIGHT_PUNCTUATION},
+            {TokenTypes.IDENTIFIER, new Color(30, 31, 34)},
+            // JSON keys: names are purple (like XML attributes), values green
+            {SoapUITokenMakers.JSON_KEY, new Color(135, 16, 148)},
             {TokenTypes.COMMENT_EOL, LIGHT_COMMENT},
             {TokenTypes.COMMENT_MULTILINE, LIGHT_COMMENT},
             {TokenTypes.MARKUP_TAG_NAME, LIGHT_KEYWORD},

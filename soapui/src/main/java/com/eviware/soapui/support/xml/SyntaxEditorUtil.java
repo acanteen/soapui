@@ -44,12 +44,17 @@ import javax.swing.KeyStroke;
 import java.awt.Color;
 
 public class SyntaxEditorUtil {
+    static {
+        // JSON keys and XML text get their own token types, so they are coloured apart from values and tags
+        SoapUITokenMakers.install();
+    }
+
     public static RSyntaxTextArea createDefaultXmlSyntaxTextArea() {
         return createDefaultSyntaxTextArea(SyntaxConstants.SYNTAX_STYLE_XML);
     }
 
     public static RSyntaxTextArea createDefaultJsonSyntaxTextArea() {
-        return createDefaultSyntaxTextArea(SyntaxConstants.SYNTAX_STYLE_JAVASCRIPT);
+        return createDefaultSyntaxTextArea(SyntaxConstants.SYNTAX_STYLE_JSON);
     }
 
     /**
@@ -188,7 +193,7 @@ public class SyntaxEditorUtil {
 
     public static void setMediaType(RSyntaxTextArea inputArea, String mediaType) {
         if (mediaType.contains("json")) {
-            inputArea.setSyntaxEditingStyle(SyntaxConstants.SYNTAX_STYLE_JAVASCRIPT);
+            inputArea.setSyntaxEditingStyle(SyntaxConstants.SYNTAX_STYLE_JSON);
         } else if (mediaType.contains("xml")) {
             inputArea.setSyntaxEditingStyle(SyntaxConstants.SYNTAX_STYLE_XML);
         } else {

@@ -38,6 +38,7 @@ import com.eviware.soapui.support.editor.xml.support.ValidationError;
 import com.eviware.soapui.support.propertyexpansion.PropertyExpansionPopupListener;
 import com.eviware.soapui.support.swing.JTextComponentPopupMenu;
 import com.eviware.soapui.support.swing.SoapUISplitPaneUI;
+import com.eviware.soapui.support.xml.SoapUITokenMakers;
 import com.eviware.soapui.support.xml.XmlUtils;
 import com.eviware.soapui.support.xml.actions.EnableLineNumbersAction;
 import com.eviware.soapui.support.xml.actions.FormatXmlAction;
@@ -155,6 +156,7 @@ public class XmlSourceEditorView<T extends ModelItem> extends AbstractXmlEditorV
             SoapUI.logError(e, "Could not load XML editor color theme file");
         }
 
+        SoapUITokenMakers.install();
         editArea.setSyntaxEditingStyle(SyntaxConstants.SYNTAX_STYLE_XML);
         editArea.setFont(UISupport.getEditorFont());
         editArea.setCodeFoldingEnabled(true);
