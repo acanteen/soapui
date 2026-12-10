@@ -287,7 +287,7 @@ public final class ModernTheme {
 
     /** Secondary text such as hints, placeholders and descriptions of disabled items. */
     public static Color getHintColor() {
-        return isDark() ? new Color(140, 143, 148) : new Color(110, 113, 118);
+        return isDark() ? new Color(160, 163, 168) : new Color(110, 113, 118);
     }
 
     /** Passed, valid, connected. Used for text and progress bars. */
