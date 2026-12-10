@@ -1,0 +1,37 @@
+/* Dark mode for the SwaggerHub dialogs (JavaFX), loaded after swaggerhub-plugin.css. Colours match ModernTheme. */
+.root {
+    -fx-base: #2b2d30;
+    -fx-background: #1e1f22;
+    -fx-control-inner-background: #2b2d30;
+    -fx-control-inner-background-alt: #303236;
+    -fx-accent: #2563eb;
+    -fx-focus-color: #2563eb;
+    -fx-faint-focus-color: #2563eb33;
+    -fx-selection-bar: #2563eb;
+    -fx-selection-bar-non-focused: #3a3d42;
+    -fx-text-base-color: #dfe1e5;
+    -fx-text-background-color: #dfe1e5;
+    -fx-text-inner-color: #dfe1e5;
+    -fx-mark-color: #dfe1e5;
+    -fx-prompt-text-fill: #a0a3a8;
+}
+.swaggerhub-root, .swaggerhub-alert, .dialog-pane, .dialog-pane > .content {
+    -fx-background-color: #1e1f22;
+}
+.dialog-pane > .header-panel {
+    -fx-background-color: #2b2d30;
+}
+.scroll-pane > .viewport, .white-scroll > .viewport, .white-scroll {
+    -fx-background-color: #2b2d30;
+}
+.label, .text {
+    -fx-text-fill: #dfe1e5;
+}
+.ok-button {
+    -fx-background-color: #2563eb;
+    -fx-border-color: #2563eb;
+}
+.cancel-button {
+    -fx-background-color: #4a4d52;
+    -fx-border-color: #4a4d52;
+}

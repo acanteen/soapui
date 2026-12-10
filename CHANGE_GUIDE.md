@@ -209,8 +209,15 @@ What changed:
   - Memory indicator and empty-desktop hint: too faint in light mode.
 - **Icons:** 26 legacy icons with an opaque white square background (including the "?" help icon) now have transparent backgrounds.
 - **Theme switch:** it now restyles code editors in every window, not only the main window.
-- **Not covered:** the SwaggerHub import dialog is JavaFX, which stays light. The memory monitor graph is intentionally dark in both themes.
-- **Tests:** `ModernThemeColorsTest`.
+- **Dark glyphs in legacy icons:** in dark mode, icons loaded through `UISupport.createImageIcon` paint a lifted variant ([`ThemedImageIcon`](soapui/src/main/java/com/eviware/soapui/support/ThemedImageIcon.java)).
+  - Pixels darker than about 18% luminance are lightened, keeping hue and saturation: black becomes light grey, and navy becomes light blue. Brighter colours are left alone.
+  - Icons with a dark glyph on their own bright chip (plus, minus, the green "valid" badges) and brand artwork (SoapUI and trial logos) are not changed.
+  - The variant is made once, on first paint in dark mode. The theme is checked on every paint.
+- **SwaggerHub import dialog (JavaFX):** it gets a dark stylesheet, `css/swaggerhub-plugin-dark.css`, when the app is dark. It is applied to the dialog and to its alerts.
+- **Memory monitor graph:** it now follows the theme (editor background, border-coloured grid, success-green used bar) and uses the UI font instead of Times New Roman.
+- **Default (OK) buttons:** the accent blue is deeper (#2563EB, about 5.2:1 with white text, up from 3:1). The hover and pressed shades are set explicitly.
+- **Not covered:** web pages shown in the embedded browser keep their own styling.
+- **Tests:** `ModernThemeColorsTest`, `ThemedImageIconTest`.
 - **Checking it:** a render-and-measure check opened 23 surfaces in dark mode, light mode and after switching both ways, and flagged light patches in dark mode and text below 3:1 contrast. The surfaces were:
   - Main window and first-run dialog
   - SOAP, REST and test-step editors

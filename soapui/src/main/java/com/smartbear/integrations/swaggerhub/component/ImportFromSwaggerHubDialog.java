@@ -1,5 +1,7 @@
 package com.smartbear.integrations.swaggerhub.component;
 
+import com.eviware.soapui.support.ui.ModernTheme;
+
 import com.eviware.soapui.SoapUI;
 import com.eviware.soapui.impl.rest.RestService;
 import com.eviware.soapui.impl.wsdl.WsdlProject;
@@ -64,8 +66,7 @@ public class ImportFromSwaggerHubDialog extends Dialog {
         Stage stage = (Stage) scene.getWindow();
         setResizable(false);
         setTitle("Import from SwaggerHub");
-        String css = this.getClass().getResource("/css/swaggerhub-plugin.css").toExternalForm();
-        scene.getStylesheets().add(css);
+        addStylesheets(scene);
         createButtons();
 
         VBox vBox = new VBox();
@@ -73,7 +74,7 @@ public class ImportFromSwaggerHubDialog extends Dialog {
         BorderPane root = new BorderPane();
         root.setMinSize(CONTENT_PANE_WIDTH, CONTENT_PANE_HEIGHT);
         root.setMaxSize(CONTENT_PANE_WIDTH, CONTENT_PANE_HEIGHT);
-        root.setStyle("-fx-background-color: white");
+        root.getStyleClass().add("swaggerhub-root");
 
         table.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
         BorderPane pane = new BorderPane(table);
@@ -240,13 +241,26 @@ public class ImportFromSwaggerHubDialog extends Dialog {
         component.setTooltip(tooltip);
     }
 
+    /**
+     * The plugin's stylesheet, plus a dark one in dark mode: this dialog is JavaFX, so the Swing look and feel does
+     * not reach it.
+     */
+    private static void addStylesheets(Scene scene) {
+        scene.getStylesheets().add(ImportFromSwaggerHubDialog.class.getResource("/css/swaggerhub-plugin.css").toExternalForm());
+        if (ModernTheme.isDark()) {
+            scene.getStylesheets().add(
+                    ImportFromSwaggerHubDialog.class.getResource("/css/swaggerhub-plugin-dark.css").toExternalForm());
+        }
+    }
+
     private Alert buildAlert(String text, String title, AlertType alertType) {
         Alert alert = new Alert(alertType, text, ButtonType.OK);
         alert.setHeaderText(title);
         alert.setTitle(title);
         DialogPane dialogPane = alert.getDialogPane();
-        dialogPane.setStyle("-fx-background-color: white");
+        dialogPane.getStyleClass().add("swaggerhub-alert");
         dialogPane.getStyleClass().add("default-text");
+        addStylesheets(dialogPane.getScene());
         Stage stage = (Stage) dialogPane.getScene().getWindow();
 
         return alert;

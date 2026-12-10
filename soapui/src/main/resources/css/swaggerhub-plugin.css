@@ -5,6 +5,9 @@
     -fx-font-family: 'Open Sans';
     -fx-font-size: 12px;
 }
+.swaggerhub-root, .swaggerhub-alert {
+    -fx-background-color: white;
+}
 .scroll-pane > .viewport {
     -fx-background-color: white;
 }

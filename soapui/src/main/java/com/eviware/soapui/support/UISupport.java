@@ -419,7 +419,8 @@ public class UISupport {
 
         if (imgURL != null) {
             try {
-                ImageIcon imageIcon = new ImageIcon(imgURL);
+                // lifts dark glyphs in dark mode so the legacy bitmaps stay readable on a dark background
+                ImageIcon imageIcon = ThemedImageIcon.shouldAdapt(orgPath) ? new ThemedImageIcon(imgURL) : new ImageIcon(imgURL);
                 iconCache.put(orgPath, imageIcon);
                 return imageIcon;
             } catch (Throwable e) {

@@ -16,8 +16,11 @@
 
 package com.eviware.soapui.support.monitor;
 
+import com.eviware.soapui.support.ui.ModernTheme;
+
 import javax.swing.AbstractAction;
 import javax.swing.JPanel;
+import javax.swing.UIManager;
 import javax.swing.JPopupMenu;
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -78,7 +81,8 @@ public class MonitorPanel extends JPanel {
         private BufferedImage backImage;
         private Graphics2D backImageGrfx;
 
-        private Font font = new Font("Times New Roman", Font.PLAIN, 11);
+        private Font font = UIManager.getFont("Label.font") != null
+                ? UIManager.getFont("Label.font").deriveFont(11f) : new Font(Font.SANS_SERIF, Font.PLAIN, 11);
         private int columnInc;
 
         private double[] points;
@@ -89,12 +93,16 @@ public class MonitorPanel extends JPanel {
         private Rectangle2D mfRect = new Rectangle2D.Float();
         private Rectangle2D muRect = new Rectangle2D.Float();
         private Line2D graphLine = new Line2D.Float();
-        private Color graphColor = new Color(46, 139, 87);
-        private Color mfColor = new Color(0, 100, 0);
+        // theme colours, looked up on every paint so the monitor follows a light/dark switch
+        private final Color graphColor = ModernTheme.adaptive(ModernTheme::getBorderColor);
+        private final Color mfColor = ModernTheme.adaptive(ModernTheme::getHighlightBackground);
+        private final Color usedColor = ModernTheme.adaptive(ModernTheme::getSuccessColor);
+        private final Color textColor = ModernTheme.adaptive(ModernTheme::getEditorForeground);
+        private final Color historyColor = ModernTheme.adaptive(ModernTheme::getLinkColor);
 
         public Surface(MonitorSource monitorSource) {
             this.monitorSource = monitorSource;
-            setBackground(Color.black);
+            setBackground(ModernTheme.adaptive(ModernTheme::getEditorBackground));
         }
 
         public void paint(Graphics g) {
@@ -113,7 +121,7 @@ public class MonitorPanel extends JPanel {
                 descent = fm.getDescent();
             }
 
-            backImageGrfx.setBackground(Color.DARK_GRAY);
+            backImageGrfx.setBackground(getBackground());
             backImageGrfx.clearRect(0, 0, w, h);
 
             long totalMemory = monitorSource.getTotal();
@@ -121,7 +129,7 @@ public class MonitorPanel extends JPanel {
             long freeMemory = totalMemory - usedMemory;
 
             // Draw allocated and used strings
-            backImageGrfx.setColor(Color.green);
+            backImageGrfx.setColor(textColor);
             backImageGrfx.drawString(String.valueOf(totalMemory >> 10) + "K allocated", 4.0f,
                     (float) ascent + 0.5f);
             String usedStr = String.valueOf(((int) usedMemory) >> 10) + "K used";
@@ -143,7 +151,7 @@ public class MonitorPanel extends JPanel {
             }
 
             // Memory Used
-            backImageGrfx.setColor(Color.green);
+            backImageGrfx.setColor(usedColor);
             for (; i < 10; i++) {
                 muRect.setRect(5, ssH + i * blockHeight, blockWidth, blockHeight - 1);
                 backImageGrfx.fill(muRect);
@@ -195,7 +203,7 @@ public class MonitorPanel extends JPanel {
                 points = new double[graphW];
                 System.arraycopy(tmp, 0, points, 0, tmp.length);
             } else {
-                backImageGrfx.setColor(Color.yellow);
+                backImageGrfx.setColor(historyColor);
                 int x = w - 5;
                 int sum = graphH - (ascent + descent);
 

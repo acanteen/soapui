@@ -63,8 +63,10 @@ public final class ModernTheme {
     private static final String PREF_THEME_KEY = "soapui.modern.theme.v3";
     private static final Preferences PREFS = Preferences.userNodeForPackage(ModernTheme.class);
 
-    public static final Color ACCENT_BLUE = new Color(53, 116, 240);
-    public static final Color ACCENT_BLUE_HOVER = new Color(70, 130, 245);
+    // white text on these meets the 4.5:1 contrast guideline (5.2:1 and 6.7:1); the old #3574F0 was 4.3:1
+    public static final Color ACCENT_BLUE = new Color(37, 99, 235);
+    public static final Color ACCENT_BLUE_HOVER = new Color(29, 78, 216);
+    private static final Color ACCENT_BLUE_PRESSED = new Color(30, 64, 175);
 
     /**
      * Font family used for code and payload editors. JetBrains Mono ships with SoapUI (flatlaf-fonts-jetbrains-mono),
@@ -214,6 +216,15 @@ public final class ModernTheme {
         UIManager.put("Component.focusWidth", 1);
         UIManager.put("Component.innerFocusWidth", 0);
         UIManager.put("Component.focusColor", ACCENT_BLUE);
+
+        // Default buttons (OK, Add, ...): FlatLaf's macOS themes draw light grey text on #007AFF, which is only 3:1
+        UIManager.put("Button.default.background", ACCENT_BLUE);
+        UIManager.put("Button.default.foreground", Color.WHITE);
+        UIManager.put("Button.default.hoverBackground", ACCENT_BLUE_HOVER);
+        UIManager.put("Button.default.pressedBackground", ACCENT_BLUE_PRESSED);
+        UIManager.put("Button.default.borderColor", ACCENT_BLUE);
+        UIManager.put("Button.default.hoverBorderColor", ACCENT_BLUE_HOVER);
+        UIManager.put("Button.default.focusedBorderColor", ACCENT_BLUE);
 
         UIManager.put("ScrollBar.width", 10);
         UIManager.put("ScrollBar.showButtons", false);
