@@ -241,5 +241,19 @@ What changed:
   ```
 - Verified test result: **38 tests run, 0 failures, 0 errors** (2 pre-existing skipped).
 
+### Windows installer
+The installer bundles a Java runtime and is built with NSIS (`makensis`), so it can be built on macOS or Linux too. The repo's install4j profile needs a commercial install4j licence; this route doesn't.
+```sh
+mvn install -pl soapui -am -DskipTests                 # put the current jar in ~/.m2, which the assembly uses
+mvn package -pl soapui-installer -Passembly -DskipTests
+soapui-installer/src/nsis/build-windows-installer.sh 5.10.2-beta.1 \
+    soapui-installer/target/assemblies/SoapUI-5.10.2-SNAPSHOT-windows-bin.zip <Windows x64 JRE 17+ zip>
+```
+- **Output:** `soapui-installer/target/windows-installer/`, containing a setup `.exe`, a portable zip and `SHA256SUMS.txt`.
+- **Install:** the installer is per user (no administrator rights) and goes to `%LOCALAPPDATA%\Programs`.
+- **Launch:**
+  - Shortcuts start `bin\SoapUI.vbs`, which runs `soapui.bat` without a console window.
+  - The `.bat` launchers use the bundled `jre` folder when it exists.
+
 ### Running from IntelliJ IDEA
 Because SoapUI uses `xmlbeans-maven-plugin` (`generate-sources` -> `target/generated-classes/xmlbeans`), either delegate IntelliJ's build/run actions to Maven or ensure `soapui/target/generated-classes/xmlbeans` is present on the module classpath after running `mvn compile`.

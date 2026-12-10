@@ -1,6 +1,9 @@
 @echo off
 
 set SOAPUI_HOME=%~dp0
+
+rem prefer the Java runtime bundled by the Windows installer, when there is one
+if exist "%SOAPUI_HOME%..\jre\bin\java.exe" set "JAVA_HOME=%SOAPUI_HOME%..\jre"
 set JAVA=%JAVA_HOME%\bin\java
 
 if not "%JAVA_HOME%" == "" goto SET_CLASSPATH
