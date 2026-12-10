@@ -33,6 +33,7 @@ import com.eviware.soapui.support.ui.ModernTheme;
 import com.eviware.soapui.support.components.JXToolBar;
 import com.eviware.soapui.support.editor.views.AbstractXmlEditorView;
 import com.eviware.soapui.support.propertyexpansion.PropertyExpansionPopupListener;
+import com.eviware.soapui.support.components.IncrementalFindBar;
 import com.eviware.soapui.support.xml.SyntaxEditorUtil;
 import com.eviware.soapui.support.xml.XmlUtils;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -41,6 +42,7 @@ import org.fife.ui.rsyntaxtextarea.LargeDocumentSyntaxView;
 import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
 import org.fife.ui.rtextarea.RTextScrollPane;
 
+import javax.swing.Action;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
@@ -179,6 +181,12 @@ public class HttpRequestContentView extends AbstractXmlEditorView<HttpRequestDoc
 
         PropertyExpansionPopupListener.enable(contentEditor, httpRequest);
         buildPopup(contentEditor.getPopupMenu(), contentEditor);
+
+        // Cmd+F / Ctrl+F opens the incremental find bar; replace is offered while the body is editable
+        Action findAction = IncrementalFindBar.createOpenAction(contentEditor, true, "Find / Replace");
+        contentEditor.getPopupMenu().addSeparator();
+        contentEditor.getPopupMenu().add(findAction);
+        IncrementalFindBar.installShortcuts(contentEditor, findAction);
 
         return contentPanel;
     }

@@ -416,7 +416,8 @@
                            description="Shows the Project View for this Project" keyStroke="ENTER"/>
         <tns:actionMapping actionId="SeperatorAction"/>
         <tns:actionMapping actionId="AddWsdlAction" keyStroke="menu U"/>
-        <tns:actionMapping actionId="AddWadlAction" keyStroke="menu F"/>
+        <!-- no shortcut: Cmd+F / Ctrl+F is Find in every editor -->
+        <tns:actionMapping actionId="AddWadlAction"/>
         <tns:actionMapping actionId="AddSwaggerAction"/>
         <tns:actionMapping actionId="ExportSwaggerAction"/>
         <tns:actionMapping actionId="ReadFromHubAction"/>
